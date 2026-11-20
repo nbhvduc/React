@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useNavigate } from "react-router";
 import "./login.css";
+import { useUser } from "../../context/userProvider";
 
 export function Login() {
   const [email, setEmail] = useState("");
@@ -9,8 +10,20 @@ export function Login() {
   const [loading, setLoading] = useState(false);
   const [ErrorMessage, setErrorMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const redirectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const { setUser } = useUser();
 
   const navigate = useNavigate();
+
+  useEffect(() => {
+    return () => {
+      console.log("cleartimeout");
+      if (redirectTimeoutRef.current !== null) {
+        clearTimeout(redirectTimeoutRef.current);
+      }
+    };
+  }, []);
 
   async function handleLogin() {
     setLoading(true);
@@ -33,8 +46,6 @@ export function Login() {
       });
 
       const data = await response.json();
-      localStorage.setItem("jwt", data.access_token);
-      console.log(data);
 
       if (!response.ok) {
         setErrorMessage(data.detail);
@@ -42,9 +53,36 @@ export function Login() {
         return;
       }
 
-      setTimeout(() => {
-        navigate("/", { state: { email: email } });
-      }, 2000);
+      localStorage.setItem("jwt", data.access_token);
+
+      const loggedInUser = {
+        id: data.id ?? 0,
+        email: data.email ?? email,
+        role: data.role === "admin" ? "admin" : "user",
+        name: data.name ?? data.username ?? email,
+        employee_code: data.employee_code ?? "",
+        is_active: data.is_active ?? true,
+      } as const;
+
+      const userResponse = await fetch(
+        "http://127.0.0.1:8000/users/get_employee",
+        {
+          method: "GET",
+          headers: {
+            "content-type": "application/json",
+            Authorization: `Bearer ${data.access_token}`,
+          },
+        },
+      );
+
+      const userData = await userResponse.json();
+
+      setUser(userResponse.ok ? userData : loggedInUser);
+
+      redirectTimeoutRef.current = setTimeout(() => {
+        redirectTimeoutRef.current = null;
+        navigate("/");
+      }, 500);
     } catch (error) {
       console.error(error);
       if (error instanceof Error) {
@@ -60,6 +98,7 @@ export function Login() {
 
   return (
     <form
+      className="login-page"
       onSubmit={(e) => {
         e.preventDefault();
         handleLogin();
