@@ -1,7 +1,9 @@
+import { API_BASE_URL } from "../../config";
+
 export async function BacsicInfoAPI() {
   const token = localStorage.getItem("jwt");
 
-  const response = await fetch("http://127.0.0.1:8000/users/get_employee", {
+  const response = await fetch(`${API_BASE_URL}/users/get_employee`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,

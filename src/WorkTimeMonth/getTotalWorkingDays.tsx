@@ -1,9 +1,10 @@
+import { API_BASE_URL } from "../config";
+
 export async function getTotalWorkingDays(year: number, month: number) {
   const token = localStorage.getItem("jwt");
 
   const res = await fetch(
-    `http://127.0.0.1:8000/work_days/?year=${year}&month=${month}
-`,
+    `${API_BASE_URL}/work_days/?year=${year}&month=${month}`,
     {
       method: "GET",
       headers: {

@@ -1,8 +1,10 @@
+import { API_BASE_URL } from "../config";
+
 export async function totalWorkingNightAPI(year: number, month: number) {
   const token = localStorage.getItem("jwt");
 
   const res = await fetch(
-    `http://127.0.0.1:8000/count_work_night/?year=${year}&month=${month}`,
+    `${API_BASE_URL}/count_work_night/?year=${year}&month=${month}`,
     {
       method: "GET",
       headers: {

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { API_BASE_URL } from "./config";
 
 export function SearchUser() {
   const [search, setSearch] = useState("");
@@ -15,7 +16,7 @@ export function SearchUser() {
       setLoading(true);
 
       try {
-        const response = await fetch("http://127.0.0.1:8000/users/get_user", {
+        const response = await fetch(`${API_BASE_URL}/users/get_user`, {
           method: "GET",
           headers: {
             "content-type": "application/json",

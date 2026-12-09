@@ -5,6 +5,7 @@ import {
   type ClipboardEvent,
   type KeyboardEvent,
 } from "react";
+import { API_BASE_URL } from "../../config";
 import { useNavigate } from "react-router";
 import { useLocation } from "react-router";
 import "./inputOTP.css";
@@ -31,7 +32,7 @@ export function InputOTP() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/forgot/verify_email_for_forgot_password",
+        `${API_BASE_URL}/forgot/verify_email_for_forgot_password`,
         {
           method: "POST",
           headers: {
@@ -65,7 +66,7 @@ export function InputOTP() {
     setLoading(true);
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/forgot/forgotpasswordresendOTP",
+        `${API_BASE_URL}/forgot/forgotpasswordresendOTP`,
         {
           method: "POST",
           headers: {

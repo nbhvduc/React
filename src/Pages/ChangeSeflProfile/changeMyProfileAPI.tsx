@@ -1,3 +1,5 @@
+import { API_BASE_URL } from "../../config";
+
 export async function ChangeMyProfileAPI(
   name: string,
   birthday: string,
@@ -6,7 +8,7 @@ export async function ChangeMyProfileAPI(
   const token = localStorage.getItem("jwt");
 
   const response = await fetch(
-    "http://127.0.0.1:8000/employee_self_update/employee_my_profile",
+    `${API_BASE_URL}/employee_self_update/employee_my_profile`,
     {
       method: "PATCH",
       headers: {

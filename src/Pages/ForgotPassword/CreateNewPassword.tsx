@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { API_BASE_URL } from "../../config";
 import { useNavigate } from "react-router";
 import { useLocation } from "react-router";
 
@@ -31,7 +32,7 @@ export function CreateNewPassword() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/forgot/create_new_password",
+        `${API_BASE_URL}/forgot/create_new_password`,
         {
           method: "POST",
           headers: {

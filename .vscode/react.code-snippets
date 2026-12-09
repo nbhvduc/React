@@ -1,0 +1,8 @@
+{
+  "Div element": {
+    "scope": "typescript,typescriptreact",
+    "prefix": ["d", "div"],
+    "body": "<div>$0</div>",
+    "description": "Insert a div element"
+  }
+}

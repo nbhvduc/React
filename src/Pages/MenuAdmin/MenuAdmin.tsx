@@ -17,6 +17,7 @@ export function MenuAdmin() {
     <>
       <div className="header app-header">
         <h3 className="title-menu">勤怠管理システム</h3>
+        <div>Admin Menu</div>
       </div>
 
       <nav className="content-project app-sidebar">
@@ -33,23 +34,18 @@ export function MenuAdmin() {
               navigate("/SalaryList");
             }}
           >
-            WEB給与明細
+            社員管理
           </li>
           <li
             onClick={() => {
               navigate("/changepassword");
             }}
           >
-            パスワード・メールアドレス設定
-          </li>
-          <li
-            onClick={() => {
-              navigate("/create_employee");
-            }}
-          >
-            Create Employee
+            給与管理
           </li>
 
+          <li>給与明細</li>
+          <li>設定</li>
           <li
             onClick={handleLogout}
           >

@@ -3,7 +3,6 @@ import { createBrowserRouter } from "react-router";
 import App from "./App";
 import { Register } from "./Pages/Register/register";
 import { Login } from "./Pages/Login/login";
-import { Home } from "./Home/home";
 import { ForgotPasswordPage } from "./Pages/ForgotPassword/forgotPassword";
 import { NotFound } from "./NotFound";
 import { VerifyEmail } from "./Pages/VerifyEmail/verify_email";
@@ -11,12 +10,13 @@ import ErrorPage from "./ErrorPage";
 import { InputOTP } from "./Pages/ForgotPassword/inputOTP";
 import { CreateNewPassword } from "./Pages/ForgotPassword/CreateNewPassword";
 import { SalaryDetail } from "./Pages/SalaryDetail/SalaryDetail";
-import { ChangePassword } from "./Pages/ChangePassword/Changepassword";
+import { ChangePassword } from "./Pages/ChangePassword/changepassword";
 import { CreateEmployee } from "./Pages/CreateEmployee/CreateEmployee";
 import { BacsicInfo } from "./Pages/BacsicInfor/BacsicInfo";
 import { UpdateMyProfile } from "./Pages/ChangeSeflProfile/changeMyProfile";
 
 import { SalaryList } from "./Pages/SalaryList/SalaryList";
+import { HomePage } from "./HomeAdmin/HomePage";
 
 export const router = createBrowserRouter([
   {
@@ -26,7 +26,7 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <Home />,
+        element: <HomePage />,
       },
 
       {

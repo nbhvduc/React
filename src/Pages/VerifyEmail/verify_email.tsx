@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { API_BASE_URL } from "../../config";
 import { useLocation, useNavigate } from "react-router";
 import "./verify_email.css";
 
@@ -15,7 +16,7 @@ export function VerifyEmail() {
   async function handleVerifyEmail() {
     setLoading(true);
     try {
-      const response = await fetch("http://127.0.0.1:8000/auth/verify_email", {
+      const response = await fetch(`${API_BASE_URL}/auth/verify_email`, {
         method: "POST",
         headers: {
           "Content-type": "application/json",
@@ -57,7 +58,7 @@ export function VerifyEmail() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/auth//resend_otp_email",
+        `${API_BASE_URL}/auth//resend_otp_email`,
         {
           method: "POST",
           headers: {

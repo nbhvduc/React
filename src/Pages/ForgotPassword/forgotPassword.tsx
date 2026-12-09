@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { API_BASE_URL } from "../../config";
 import { useNavigate } from "react-router";
 import "./forgotPassword.css";
 
@@ -14,7 +15,7 @@ export function ForgotPasswordPage() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/forgot/forgot_password",
+        `${API_BASE_URL}/forgot/forgot_password`,
         {
           method: "POST",
           headers: {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { API_BASE_URL } from "../../config";
 import "./ChangePassword.css";
 
 export function ChangePassword() {
@@ -36,7 +37,7 @@ export function ChangePassword() {
     setErrorMessage("");
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/ChangePassword/ChangePassword",
+        `${API_BASE_URL}/ChangePassword/ChangePassword`,
         {
           method: "POST",
           headers: {

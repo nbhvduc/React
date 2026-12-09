@@ -1,0 +1,15 @@
+{
+  "editor.formatOnSave": true,
+  "editor.snippetSuggestions": "top",
+  "editor.acceptSuggestionOnEnter": "on",
+  "[typescript]": {
+    "editor.defaultFormatter": "vscode.typescript-language-features",
+    "editor.suggest.showSnippets": true,
+    "editor.suggestSelection": "first"
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "vscode.typescript-language-features",
+    "editor.suggest.showSnippets": true,
+    "editor.suggestSelection": "first"
+  }
+}

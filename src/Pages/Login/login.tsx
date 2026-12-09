@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { API_BASE_URL } from "../../config";
 import { Link } from "react-router";
 import { useNavigate } from "react-router";
 import "./login.css";
@@ -34,7 +35,7 @@ export function Login() {
     }
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/auth/login", {
+      const response = await fetch(`${API_BASE_URL}/auth/login`, {
         method: "POST",
         headers: {
           "Content-type": "application/json",
@@ -65,7 +66,7 @@ export function Login() {
       } as const;
 
       const userResponse = await fetch(
-        "http://127.0.0.1:8000/users/get_employee",
+        `${API_BASE_URL}/users/get_employee`,
         {
           method: "GET",
           headers: {

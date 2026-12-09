@@ -1,3 +1,5 @@
+import { API_BASE_URL } from "../config";
+
 export interface AttendanceChartItem {
   month: string;
   total_hour: number;
@@ -14,7 +16,7 @@ export async function getAttendanceChart(
   const token = localStorage.getItem("jwt");
 
   const res = await fetch(
-    `http://127.0.0.1:8000/monthly_hours_item/?year=${year}`,
+    `${API_BASE_URL}/monthly_hours_item/?year=${year}`,
     {
       method: "GET",
       headers: {
