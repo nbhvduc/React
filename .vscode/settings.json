@@ -2,6 +2,26 @@
   "editor.formatOnSave": true,
   "editor.snippetSuggestions": "top",
   "editor.acceptSuggestionOnEnter": "on",
+  "typescript.preferences.importModuleSpecifier": "relative",
+  "javascript.preferences.importModuleSpecifier": "relative",
+  "typescript.suggest.paths": false,
+  "javascript.suggest.paths": false,
+  "typescript.suggest.autoImports": true,
+  "files.exclude": {
+    "**/node_modules": true,
+    "**/dist": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/dist": true
+  },
+  "path-intellisense.extensionOnImport": false,
+  "path-intellisense.mappings": {},
+  "path-intellisense.showHiddenFiles": false,
+  "path-intellisense.autoSlashAfterDirectory": true,
+  "path-intellisense.absolutePathToWorkspace": false,
+  "path-intellisense.showOnAbsoluteSlash": false,
+  "path-intellisense.ignoreTsConfigBaseUrl": false,
   "[typescript]": {
     "editor.defaultFormatter": "vscode.typescript-language-features",
     "editor.suggest.showSnippets": true,
