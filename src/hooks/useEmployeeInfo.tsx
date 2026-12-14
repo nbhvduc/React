@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { BacsicInfoAPI } from "../Pages/BacsicInfor/BacsicInfoAPI";
 
@@ -19,19 +19,30 @@ interface Employee {
 
 export function useEmployeeInfo() {
   const [employee, setEmployee] = useState<Employee | null>(null);
+  const requestIdRef = useRef(0);
 
-  async function getEmployee() {
+  const getEmployee = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
+
     try {
       const data = await BacsicInfoAPI();
-      setEmployee(data);
+      if (requestId === requestIdRef.current) {
+        setEmployee(data);
+      }
     } catch (error) {
-      console.log(error);
+      if (requestId === requestIdRef.current) {
+        console.log(error);
+      }
     }
-  }
+  }, []);
 
   useEffect(() => {
-    getEmployee();
-  }, []);
+    void getEmployee();
+
+    return () => {
+      requestIdRef.current += 1;
+    };
+  }, [getEmployee]);
 
   return {
     employee,

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { totalWorkingNightAPI } from "../totalWorkingNight/totalWorkingNightAPI";
 
 interface WorkingNight {
@@ -7,18 +7,30 @@ interface WorkingNight {
 
 export function useTotalWorkingNight(year: number, month: number) {
   const [workingNight, setWorkingNight] = useState<WorkingNight | null>(null);
+  const requestIdRef = useRef(0);
 
-  useEffect(() => {
-    async function fetchTotalWorkingNight() {
-      try {
-        const data = await totalWorkingNightAPI(year, month);
+  const fetchTotalWorkingNight = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
+
+    try {
+      const data = await totalWorkingNightAPI(year, month);
+      if (requestId === requestIdRef.current) {
         setWorkingNight(data);
-      } catch (error) {
+      }
+    } catch (error) {
+      if (requestId === requestIdRef.current) {
         console.log(error);
       }
     }
-    void fetchTotalWorkingNight();
   }, [year, month]);
+
+  useEffect(() => {
+    void fetchTotalWorkingNight();
+
+    return () => {
+      requestIdRef.current += 1;
+    };
+  }, [fetchTotalWorkingNight]);
 
   return {
     workingNight,

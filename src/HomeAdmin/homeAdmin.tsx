@@ -1,5 +1,7 @@
 import { useGetTotalEmployee } from "../adminHooks/useGetTotalEmployee";
 import { useGetTotalWorkingToday } from "../adminHooks/useGetTotalWorkingToday";
+import { useGetTotalOverTime } from "../adminHooks/useGetTotalOverTime";
+import { formatMinutesJa } from "../utils/formatTime";
 import "../Home/Home.css";
 import "./HomeAdmin.css";
 
@@ -7,6 +9,7 @@ export function HomeAdmin() {
   const today = new Date();
   const { totalEmployee } = useGetTotalEmployee();
   const { totalWorkingToday } = useGetTotalWorkingToday();
+  const { totalOverTime } = useGetTotalOverTime();
 
   const yearLabel = today.toLocaleDateString("ja-JP", {
     year: "numeric",
@@ -108,6 +111,27 @@ export function HomeAdmin() {
           <p className="time-title">今日の欠勤者数</p>
           <p className="time-value">
             {totalWorkingToday?.total_not_working_today ?? 0}
+          </p>
+        </article>
+
+        <article className="time time--overtime">
+          <div className="metric-top">
+            <span className="emoji" aria-hidden="true">
+              <svg fill="none" viewBox="0 0 24 24">
+                <path
+                  d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m7-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.7"
+                />
+              </svg>
+            </span>
+            <span className="metric-period">今月</span>
+          </div>
+          <p className="time-title">今日の残業時間</p>
+          <p className="time-value">
+            {formatMinutesJa(totalOverTime?.total_overtime_minutes ?? 0)}
           </p>
         </article>
       </section>

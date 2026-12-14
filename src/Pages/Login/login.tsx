@@ -1,108 +1,20 @@
-import { useEffect, useRef, useState } from "react";
-import { API_BASE_URL } from "../../config";
+import { useState } from "react";
 import { Link } from "react-router";
-import { useNavigate } from "react-router";
 import "./login.css";
-import { useUser } from "../../context/userProvider";
+import { useLogin } from "../../hooks/useLogin";
 
 export function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [ErrorMessage, setErrorMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const redirectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const { setUser } = useUser();
-
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    return () => {
-      console.log("cleartimeout");
-      if (redirectTimeoutRef.current !== null) {
-        clearTimeout(redirectTimeoutRef.current);
-      }
-    };
-  }, []);
-
-  async function handleLogin() {
-    setLoading(true);
-    if (!email || !password) {
-      setErrorMessage("メールとパスワードを入力してください");
-      setLoading(false);
-      return;
-    }
-
-    try {
-      const response = await fetch(`${API_BASE_URL}/auth/login`, {
-        method: "POST",
-        headers: {
-          "Content-type": "application/json",
-        },
-        body: JSON.stringify({
-          email: email,
-          password: password,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        setErrorMessage(data.detail);
-        setLoading(false);
-        return;
-      }
-
-      localStorage.setItem("jwt", data.access_token);
-
-      const loggedInUser = {
-        id: data.id ?? 0,
-        email: data.email ?? email,
-        role: data.role === "admin" ? "admin" : "user",
-        name: data.name ?? data.username ?? email,
-        employee_code: data.employee_code ?? "",
-        is_active: data.is_active ?? true,
-      } as const;
-
-      const userResponse = await fetch(
-        `${API_BASE_URL}/users/get_employee`,
-        {
-          method: "GET",
-          headers: {
-            "content-type": "application/json",
-            Authorization: `Bearer ${data.access_token}`,
-          },
-        },
-      );
-
-      const userData = await userResponse.json();
-
-      setUser(userResponse.ok ? userData : loggedInUser);
-
-      redirectTimeoutRef.current = setTimeout(() => {
-        redirectTimeoutRef.current = null;
-        navigate("/");
-      }, 500);
-    } catch (error) {
-      console.error(error);
-      if (error instanceof Error) {
-        setErrorMessage(error.message);
-      }
-    } finally {
-    }
-  }
-
-  function handleShowPassword(e: any) {
-    setShowPassword(e.target.checked);
-  }
+  const { login, loading, errorMessage } = useLogin();
 
   return (
     <form
       className="login-page"
       onSubmit={(e) => {
         e.preventDefault();
-        handleLogin();
+        void login(email, password);
       }}
     >
       <div className="login-container">
@@ -150,14 +62,14 @@ export function Login() {
                   <input
                     type="checkbox"
                     checked={showPassword}
-                    onChange={handleShowPassword}
+                    onChange={(event) => setShowPassword(event.target.checked)}
                   />
                   パスワードを表示する
                 </label>
               </div>
             </div>
 
-            {ErrorMessage && <p style={{ color: "red" }}>{ErrorMessage}</p>}
+            {errorMessage && <p style={{ color: "red" }}>{errorMessage}</p>}
 
             <button className="button-login" type="submit" disabled={loading}>
               {loading ? "ログイン..." : "ログイン"}

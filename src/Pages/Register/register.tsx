@@ -1,90 +1,28 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router";
+import { Link } from "react-router";
 import "./register.css";
+import { useRegister } from "../../hooks/useRegister";
 
 export function Register() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [username, setUserName] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [username, setUsername] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [ErrorMessage, setErrorMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfrmPassword, setShowConfirmPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const { register, loading, errorMessage } = useRegister();
 
-  const hasEnoughCharacters = password.length < 8 || password.length > 20;
-  const hasLesster = /[a-zA-Z]/.test(password);
-  const hasNumber = /[0-9]/.test(password);
+  const hasValidLength = password.length >= 8 && password.length <= 20;
+  const hasLetter = /[a-zA-Z]/.test(password);
+  const hasNumber = /\d/.test(password);
   const hasSpace = /\s/.test(password);
-
-  const navigate = useNavigate();
-
-  async function handleRegister() {
-    setLoading(true);
-    if (!email || !password || !username) {
-      setErrorMessage("メールとかパスワードとか名前を入力してください");
-      setLoading(false);
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      setErrorMessage("パスワードが一致しません");
-      setLoading(false);
-      return; /// Dừng ngay và không gọi API
-    }
-
-    /// Clear lỗi cũ nếu có
-    setErrorMessage("");
-
-    try {
-      const response = await fetch("http://127.0.0.1:8000/auth/register", {
-        method: "POST",
-        headers: {
-          "Content-type": "application/json",
-        },
-        body: JSON.stringify({
-          username: username,
-          email: email,
-          password: password,
-          confirm_password: confirmPassword,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        if (Array.isArray(data.detail)) {
-          setErrorMessage(data.detail[0].msg);
-        } else {
-          setErrorMessage(data.detail);
-        }
-        return;
-      }
-
-      navigate("/verify_email", { state: { email } });
-    } catch (error) {
-      console.error(error);
-      if (error instanceof Error) {
-        setErrorMessage(error.message);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  function handleShowPassword(e: any) {
-    setShowPassword(e.target.checked);
-  }
-  function handleShowComfirmPassord(e: any) {
-    setShowConfirmPassword(e.target.checked);
-  }
 
   return (
     <form
       className="register-page"
       onSubmit={(e) => {
         e.preventDefault();
-        handleRegister();
+        void register(username, email, password, confirmPassword);
       }}
     >
       <div className="register-container">
@@ -110,7 +48,7 @@ export function Register() {
               onBlur={(e) => (e.target.placeholder = "名前を入力してください")}
               name="name"
               value={username}
-              onChange={(e) => setUserName(e.target.value)}
+              onChange={(e) => setUsername(e.target.value)}
             />
 
             <div>
@@ -152,12 +90,12 @@ export function Register() {
                 onChange={(e) => setPassword(e.target.value)}
               />
               <div className="check-password">
-                {password && hasEnoughCharacters && (
+                {password && !hasValidLength && (
                   <p style={{ color: "red" }}>
                     *8文字以上20文字以内で入力してください。
                   </p>
                 )}
-                {password && !hasLesster && (
+                {password && !hasLetter && (
                   <p style={{ color: "red" }}>
                     *英字を1文字以上含めてください。
                   </p>
@@ -177,7 +115,9 @@ export function Register() {
                   <input
                     type="checkbox"
                     checked={showPassword}
-                    onChange={handleShowPassword}
+                    onChange={(event) =>
+                      setShowPassword(event.target.checked)
+                    }
                   />
                   パスワードを表示する
                 </label>
@@ -189,7 +129,7 @@ export function Register() {
               <input
                 className="input-content-confirm-password"
                 id="confirm-password"
-                type={showConfrmPassword ? "text" : "password"}
+                type={showConfirmPassword ? "text" : "password"}
                 placeholder="パスワード確認"
                 onFocus={(e) => (e.target.placeholder = "")}
                 onBlur={(e) => (e.target.placeholder = "パスワード確認")}
@@ -201,15 +141,17 @@ export function Register() {
                 <label>
                   <input
                     type="checkbox"
-                    checked={showConfrmPassword}
-                    onChange={handleShowComfirmPassord}
+                    checked={showConfirmPassword}
+                    onChange={(event) =>
+                      setShowConfirmPassword(event.target.checked)
+                    }
                   />
                   パスワードを表示する
                 </label>
               </div>
             </div>
 
-            {ErrorMessage && <p style={{ color: "red" }}>{ErrorMessage}</p>}
+            {errorMessage && <p style={{ color: "red" }}>{errorMessage}</p>}
 
             <div>
               <button

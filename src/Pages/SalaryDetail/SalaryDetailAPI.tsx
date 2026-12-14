@@ -1,3 +1,5 @@
+import { API_BASE_URL } from "../../config";
+
 export interface SalaryInfo {
   salary_type_label?: string | number | null;
   total_salary?: number | string | null;
@@ -48,7 +50,7 @@ export async function getSalaryDatailAPI(
   const token = localStorage.getItem("jwt");
 
   const res = await fetch(
-    `http://127.0.0.1:8000/get_salary/get_salary_me/${year}/${month}`,
+    `${API_BASE_URL}/get_salary/get_salary_me/${year}/${month}`,
     {
       method: "GET",
       headers: {

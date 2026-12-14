@@ -1,5 +1,5 @@
 import { getCheckInOutDay } from "../WorkTimeMonth/getCheckIN_OUT_API";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 interface WorkTime {
   work_date: string;
@@ -10,18 +10,30 @@ interface WorkTime {
 
 export function useGetCheckInOutDay() {
   const [data, setData] = useState<WorkTime | null>(null);
+  const requestIdRef = useRef(0);
 
-  async function WorkTimeMonth() {
+  const WorkTimeMonth = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
+
     try {
-      const data = await getCheckInOutDay();
-      setData(data);
+      const result = await getCheckInOutDay();
+      if (requestId === requestIdRef.current) {
+        setData(result);
+      }
     } catch (error) {
-      console.log(error);
+      if (requestId === requestIdRef.current) {
+        console.log(error);
+      }
     }
-  }
-  useEffect(() => {
-    WorkTimeMonth();
   }, []);
+
+  useEffect(() => {
+    void WorkTimeMonth();
+
+    return () => {
+      requestIdRef.current += 1;
+    };
+  }, [WorkTimeMonth]);
 
   return {
     data,

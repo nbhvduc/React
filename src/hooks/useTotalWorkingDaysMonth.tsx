@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getTotalWorkingDays } from "../WorkTimeMonth/getTotalWorkingDays";
 
 interface TotalWorking {
@@ -7,18 +7,31 @@ interface TotalWorking {
 
 export function useTotalWorkingDaysMonth(year: number, month: number) {
   const [workingDays, setWorkingDays] = useState<TotalWorking | null>(null);
+  const requestIdRef = useRef(0);
 
-  useEffect(() => {
-    async function fetchWorkingDays() {
-      try {
-        const data = await getTotalWorkingDays(year, month);
+  const fetchWorkingDays = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
+
+    try {
+      const data = await getTotalWorkingDays(year, month);
+      if (requestId === requestIdRef.current) {
         setWorkingDays(data);
-      } catch (error) {
+      }
+    } catch (error) {
+      if (requestId === requestIdRef.current) {
         console.log(error);
       }
     }
-    void fetchWorkingDays();
   }, [year, month]);
+
+  useEffect(() => {
+    void fetchWorkingDays();
+
+    return () => {
+      requestIdRef.current += 1;
+    };
+  }, [fetchWorkingDays]);
+
   return {
     workingDays,
   };
