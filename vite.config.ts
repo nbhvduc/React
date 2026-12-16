@@ -8,7 +8,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     server: {
-      host: '0.0.0.0',
+      host: true,
       proxy: {
         '/auth': {
           target: env.VITE_API_URL,
