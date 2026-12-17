@@ -1,9 +1,9 @@
 import { useEmployeeInfo } from "../hooks/useEmployeeInfo";
-import { useGetWorkingTimeMonth } from "../hooks/useGetWorkingTimeMonth.tsx";
-import { useTotalWorkingDaysMonth } from "../hooks/useTotalWorkingDaysMonth.tsx";
-import { useTotalWorkingNight } from "../hooks/useGetTotalWorkingNight.tsx";
+import { useGetWorkingTimeMonth } from "../hooks/useGetWorkingTimeMonth.ts";
+import { useTotalWorkingDaysMonth } from "../hooks/useTotalWorkingDaysMonth.ts";
+import { useTotalWorkingNight } from "../hooks/useGetTotalWorkingNight.ts";
 import { formatMinutesJa } from "../utils/formatTime.ts";
-import { useGetCheckInOutDay } from "../hooks/useGetCheckInOutDay.tsx";
+import { useGetCheckInOutDay } from "../hooks/useGetCheckInOutDay.ts";
 import { Coffee, Moon, Sun } from "lucide-react";
 import {
   Bar,
@@ -14,7 +14,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { useAttendanceYearChart } from "../hooks/useAttendanceYearChart.tsx";
+import { useAttendanceYearChart } from "../hooks/useAttendanceYearChart.ts";
 import "./Home.css";
 
 export function Home() {
