@@ -1,15 +1,22 @@
+import { useState } from "react";
 import { useGetTotalEmployee } from "../adminHooks/useGetTotalEmployee";
 import { useGetTotalWorkingToday } from "../adminHooks/useGetTotalWorkingToday";
 import { useGetTotalOverTime } from "../adminHooks/useGetTotalOverTime";
 import { formatMinutesJa } from "../utils/formatTime";
+import { useGetAttendanceStatus } from "../adminHooks/useGetAttendanceStatus";
 import "../Home/Home.css";
 import "./HomeAdmin.css";
 
 export function HomeAdmin() {
   const today = new Date();
+  const [showAllAttendance, setShowAllAttendance] = useState(false);
   const { totalEmployee } = useGetTotalEmployee();
   const { totalWorkingToday } = useGetTotalWorkingToday();
   const { totalOverTime } = useGetTotalOverTime();
+  const { attendanceStatus } = useGetAttendanceStatus();
+  const visibleAttendanceStatus = showAllAttendance
+    ? attendanceStatus
+    : attendanceStatus.slice(0, 5);
 
   const yearLabel = today.toLocaleDateString("ja-JP", {
     year: "numeric",
@@ -134,6 +141,61 @@ export function HomeAdmin() {
             {formatMinutesJa(totalOverTime?.total_overtime_minutes ?? 0)}
           </p>
         </article>
+      </section>
+      <section className="home-admin-panels" aria-label="勤務状況">
+        <section className="home-admin-attendance-card">
+          <div className="home-admin-attendance-header">
+            <h2>勤務状況</h2>
+            {attendanceStatus.length > 5 && (
+              <button
+                type="button"
+                className="home-admin-show-all"
+                aria-expanded={showAllAttendance}
+                aria-controls="home-admin-attendance-table"
+                onClick={() => setShowAllAttendance((showAll) => !showAll)}
+              >
+                {showAllAttendance ? "表示を減らす" : "すべて見る"}
+              </button>
+            )}
+          </div>
+          <div className="home-admin-attendance-table-wrap">
+            <table
+              id="home-admin-attendance-table"
+              className="home-admin-attendance-table"
+            >
+              <thead>
+                <tr>
+                  <th>社員名</th>
+                  <th>出勤</th>
+                  <th>退勤</th>
+                  <th>状態</th>
+                </tr>
+              </thead>
+              <tbody>
+                {attendanceStatus.length > 0 ? (
+                  visibleAttendanceStatus.map((row) => (
+                    <tr key={`${row.employee_id}-${row.work_date ?? ""}`}>
+                      <td>{row.employee_name ?? "-"}</td>
+                      <td>{row.check_in ?? "-"}</td>
+                      <td>{row.check_out ?? "-"}</td>
+                      <td>
+                        <span className="home-admin-attendance-status">
+                          {row.status ?? "-"}
+                        </span>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr className="home-admin-empty-row">
+                    <td colSpan={4} className="home-admin-empty-state">
+                      データがありません
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
       </section>
     </main>
   );

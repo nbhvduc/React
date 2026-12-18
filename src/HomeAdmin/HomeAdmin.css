@@ -1,5 +1,124 @@
 .home-admin-metrics {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.home-admin-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 30px;
+}
+
+.home-admin-attendance-card {
+  grid-column: 2;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #e8ecf3;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgb(34 54 88 / 5%);
+}
+
+.home-admin-attendance-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.home-admin-attendance-header h2 {
+  margin: 0;
+  color: #17243b;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.home-admin-show-all {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border: 1px solid #dce6f6;
+  border-radius: 9px;
+  background: #f5f8fe;
+  color: #4776c5;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.home-admin-show-all:hover {
+  border-color: #b9ccec;
+  background: #edf4ff;
+}
+
+.home-admin-show-all:focus-visible {
+  outline: 3px solid rgb(71 118 197 / 35%);
+  outline-offset: 2px;
+}
+
+.home-admin-attendance-table-wrap {
+  overflow-x: auto;
+}
+
+.home-admin-attendance-table {
+  width: 100%;
+  min-width: 500px;
+  border-collapse: collapse;
+  color: #34425b;
+  font-size: 14px;
+  text-align: left;
+}
+
+.home-admin-attendance-table th {
+  padding: 11px 12px;
+  background: #f6f8fb;
+  color: #718099;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.home-admin-attendance-table th:first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+.home-admin-attendance-table th:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+.home-admin-attendance-table td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #edf0f5;
+  white-space: nowrap;
+}
+
+.home-admin-attendance-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.home-admin-attendance-table tbody tr:hover:not(.home-admin-empty-row) {
+  background: #fafbfd;
+}
+
+.home-admin-attendance-status {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: #eff8f5;
+  color: #37866d;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.home-admin-empty-state {
+  padding: 24px 12px !important;
+  color: #8792a5;
+  text-align: center;
 }
 
 @media (max-width: 1150px) {
@@ -8,8 +127,32 @@
   }
 }
 
+@media (max-width: 900px) {
+  .home-admin-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-admin-attendance-card {
+    grid-column: 1;
+  }
+}
+
 @media (max-width: 600px) {
   .home-admin-metrics {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-admin-attendance-card {
+    padding: 16px;
+  }
+
+  .home-admin-attendance-header h2 {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-admin-show-all {
+    transition: none;
   }
 }

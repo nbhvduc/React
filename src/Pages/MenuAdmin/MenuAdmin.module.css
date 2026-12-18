@@ -1,34 +1,104 @@
-.container {
+.adminHeader {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  min-height: 75px;
+  padding: 0 32px;
+  background: linear-gradient(180deg, #4f78b9 0%, #4e74aa 55%, #2860a8 100%);
+  color: #f1f6fc;
 }
 
-.header {
+.title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.adminBadge {
+  padding: 6px 11px;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 12%);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.adminSidebar {
+  box-sizing: border-box;
+  height: calc(100vh - 75px);
+  padding: 22px 14px;
+  border-right: 1px solid #e8ecf3;
+  background: #fff;
+}
+
+.menuList {
   display: flex;
   flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menuItem {
+  display: flex;
   align-items: center;
-  flex: 1;
-}
-.header img {
-  width: 28px;
-  height: auto;
-  margin-left: 10px;
-}
-.menu li {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #5b6880;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
   cursor: pointer;
-  flex: 1;
-  margin-top: 50px;
-  color: rebeccapurple;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
 }
-.menu {
-  width: 200px;
-  transform: translate(-100%);
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  transition: transform 0.3s ease;
-  background-color: aliceblue;
-  margin-top: 50px;
+
+.menuItem:hover {
+  background: #f2f6fc;
+  color: #356bb4;
 }
-.menu-open {
-  transform: translate(0);
+
+.menuItem:focus-visible {
+  outline: 3px solid rgb(71 118 197 / 35%);
+  outline-offset: 2px;
+}
+
+.logoutItem {
+  margin-top: auto;
+}
+
+@media (max-width: 600px) {
+  .adminHeader {
+    padding: 0 18px;
+  }
+
+  .title {
+    font-size: 17px;
+  }
+
+  .adminSidebar {
+    padding: 16px 10px;
+  }
+
+  .menuItem {
+    padding: 11px 10px;
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menuItem {
+    transition: none;
+  }
 }
