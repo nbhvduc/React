@@ -1,4 +1,4 @@
-import { workingTimeMonthAPI } from "../WokingTime/getWorkingTimeAPI";
+import { getWorkingTimeMonthAPI } from "../userFetchAPI/workingTimeMonthAPI";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 interface WorkingTimeMonth {
@@ -14,7 +14,7 @@ export function useGetWorkingTimeMonth(year: number, month: number) {
     const requestId = ++requestIdRef.current;
 
     try {
-      const data = await workingTimeMonthAPI(year, month);
+      const data = await getWorkingTimeMonthAPI(year, month);
       if (requestId === requestIdRef.current) {
         setTotalTime(data);
       }

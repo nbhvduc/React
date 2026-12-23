@@ -10,7 +10,7 @@ interface AttendanceChartResponse {
   items: AttendanceChartItem[];
 }
 
-export async function getAttendanceChart(
+export async function getAttendanceChartAPI(
   year: number,
 ): Promise<AttendanceChartResponse> {
   const token = localStorage.getItem("jwt");

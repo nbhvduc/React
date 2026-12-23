@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import "./login.css";
-import { useLogin } from "../../hooks/useLogin";
+import { useLogin } from "../../userHooks/useLogin";
 
 export function Login() {
   const [email, setEmail] = useState("");

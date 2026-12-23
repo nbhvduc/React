@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import "./register.css";
-import { useRegister } from "../../hooks/useRegister";
+import { useRegister } from "../../userHooks/useRegister";
 
 export function Register() {
   const [email, setEmail] = useState("");

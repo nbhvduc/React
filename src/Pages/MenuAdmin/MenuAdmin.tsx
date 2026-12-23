@@ -50,6 +50,15 @@ export function MenuAdmin() {
             <button
               type="button"
               className={styles.menuItem}
+              onClick={() => navigate("/SalaryList")}
+            >
+              勤務管理
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              className={styles.menuItem}
               onClick={() => navigate("/changepassword")}
             >
               給与管理

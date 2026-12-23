@@ -4,16 +4,20 @@ import { useGetTotalWorkingToday } from "../adminHooks/useGetTotalWorkingToday";
 import { useGetTotalOverTime } from "../adminHooks/useGetTotalOverTime";
 import { formatMinutesJa } from "../utils/formatTime";
 import { useGetAttendanceStatus } from "../adminHooks/useGetAttendanceStatus";
+import { useTotalHoursItems } from "../adminHooks/useTotalHoursYears";
+import { MonthlyHoursChart } from "./MonthlyHoursChart";
 import "../Home/Home.css";
 import "./HomeAdmin.css";
 
 export function HomeAdmin() {
   const today = new Date();
+  const year = today.getFullYear()
   const [showAllAttendance, setShowAllAttendance] = useState(false);
   const { totalEmployee } = useGetTotalEmployee();
   const { totalWorkingToday } = useGetTotalWorkingToday();
   const { totalOverTime } = useGetTotalOverTime();
   const { attendanceStatus } = useGetAttendanceStatus();
+  const { totalHours } = useTotalHoursItems(year);
   const visibleAttendanceStatus = showAllAttendance
     ? attendanceStatus
     : attendanceStatus.slice(0, 5);
@@ -142,7 +146,11 @@ export function HomeAdmin() {
           </p>
         </article>
       </section>
-      <section className="home-admin-panels" aria-label="勤務状況">
+      <section
+        className="home-admin-panels"
+        aria-label="月別勤務時間と勤務状況"
+      >
+        <MonthlyHoursChart items={totalHours} />
         <section className="home-admin-attendance-card">
           <div className="home-admin-attendance-header">
             <h2>勤務状況</h2>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { totalWorkingNightAPI } from "../totalWorkingNight/totalWorkingNightAPI";
+import { getTotalWorkingNightAPI } from "../userFetchAPI/totalWorkingNightAPI";
 
 interface WorkingNight {
   total_work_night: number;
@@ -13,7 +13,7 @@ export function useTotalWorkingNight(year: number, month: number) {
     const requestId = ++requestIdRef.current;
 
     try {
-      const data = await totalWorkingNightAPI(year, month);
+      const data = await getTotalWorkingNightAPI(year, month);
       if (requestId === requestIdRef.current) {
         setWorkingNight(data);
       }

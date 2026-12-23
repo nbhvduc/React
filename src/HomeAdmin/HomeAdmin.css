@@ -4,14 +4,13 @@
 
 .home-admin-panels {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   gap: 20px;
   align-items: start;
-  margin-top: 30px;
+  margin-top: 24px;
 }
 
 .home-admin-attendance-card {
-  grid-column: 2;
   min-width: 0;
   padding: 22px;
   border: 1px solid #e8ecf3;
@@ -127,13 +126,9 @@
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .home-admin-panels {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .home-admin-attendance-card {
-    grid-column: 1;
   }
 }
 

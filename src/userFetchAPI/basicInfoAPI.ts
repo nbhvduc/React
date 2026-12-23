@@ -1,16 +1,16 @@
 import { API_BASE_URL } from "../config";
 
-export async function getCheckInOutDay() {
+export async function getBasicInfoAPI() {
   const token = localStorage.getItem("jwt");
 
-  const res = await fetch(`${API_BASE_URL}/get_attendance_time/`, {
+  const response = await fetch(`${API_BASE_URL}/users/get_employee`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
     },
   });
-  const data = await res.json();
-  if (!res.ok) {
+  const data = await response.json();
+  if (!response.ok) {
     throw new Error("Failed to fetch employee information");
   }
   return data;

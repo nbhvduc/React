@@ -1,4 +1,4 @@
-import { useEmployeeInfo } from "../../hooks/useEmployeeInfo";
+import { useEmployeeInfo } from "../../userHooks/useEmployeeInfo";
 import { FaUser, FaEnvelope, FaMoneyBillWave, FaEdit } from "react-icons/fa";
 import "./bacsicInfo.css";
 import { useNavigate } from "react-router";

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  getSalaryDatailAPI,
+  getSalaryDetailAPI,
   type SalaryInfo,
-} from "../Pages/SalaryDetail/SalaryDetailAPI";
+} from "../userFetchAPI/salaryDetailAPI";
 
 export function useGetSalaryEmployee(year: number, month: number) {
   const [salaryResult, setSalaryResult] = useState<{
@@ -16,7 +16,7 @@ export function useGetSalaryEmployee(year: number, month: number) {
     const requestId = ++requestIdRef.current;
 
     try {
-      const data = await getSalaryDatailAPI(year, month);
+      const data = await getSalaryDetailAPI(year, month);
       if (requestId === requestIdRef.current) {
         setSalaryResult({ year, month, data });
       }

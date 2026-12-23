@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "../../config";
+import { API_BASE_URL } from "../config";
 
 export interface SalaryInfo {
   salary_type_label?: string | number | null;
@@ -43,7 +43,7 @@ function isSalaryInfo(value: unknown): value is SalaryInfo {
   );
 }
 
-export async function getSalaryDatailAPI(
+export async function getSalaryDetailAPI(
   year: number,
   month: number,
 ): Promise<SalaryInfo> {

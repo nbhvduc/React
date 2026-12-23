@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { useNavigate } from "react-router";
-import { registerAPI } from "../Pages/authAPI";
+import { registerAPI } from "../userFetchAPI/authAPI";
 
 export function useRegister() {
   const [loading, setLoading] = useState(false);

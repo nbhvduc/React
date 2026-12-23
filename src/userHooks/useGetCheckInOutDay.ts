@@ -1,4 +1,4 @@
-import { getCheckInOutDay } from "../WorkTimeMonth/getCheckIN_OUT_API";
+import { getCheckInOutDayAPI } from "../userFetchAPI/checkInOutDayAPI";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 interface WorkTime {
@@ -16,7 +16,7 @@ export function useGetCheckInOutDay() {
     const requestId = ++requestIdRef.current;
 
     try {
-      const result = await getCheckInOutDay();
+      const result = await getCheckInOutDayAPI();
       if (requestId === requestIdRef.current) {
         setData(result);
       }

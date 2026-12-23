@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { ChangeMyProfileAPI } from "./changeMyProfileAPI";
+import { updateMyProfileAPI } from "../../userFetchAPI/changeMyProfileAPI";
 import { ModalConfirm } from "../ModalConfirm/ModalConfirm";
-import { useEmployeeInfo } from "../../hooks/useEmployeeInfo";
+import { useEmployeeInfo } from "../../userHooks/useEmployeeInfo";
 
 import "./changeMyProfile.css";
 import { useNavigate } from "react-router";
@@ -22,7 +22,7 @@ export function UpdateMyProfile() {
 
   async function handleChangeMyProfile() {
     try {
-      const data = await ChangeMyProfileAPI(name, birthday, phone);
+      const data = await updateMyProfileAPI(name, birthday, phone);
       console.log(data);
       setShowConfirm(false);
       navigate("/BacsicInfo");

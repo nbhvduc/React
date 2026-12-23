@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { BacsicInfoAPI } from "../Pages/BacsicInfor/BacsicInfoAPI";
+import { getBasicInfoAPI } from "../userFetchAPI/basicInfoAPI";
 
 interface Employee {
   name: string;
@@ -25,7 +25,7 @@ export function useEmployeeInfo() {
     const requestId = ++requestIdRef.current;
 
     try {
-      const data = await BacsicInfoAPI();
+      const data = await getBasicInfoAPI();
       if (requestId === requestIdRef.current) {
         setEmployee(data);
       }

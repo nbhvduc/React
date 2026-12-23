@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useUser } from "../context/userProvider";
 import type { User } from "../context/userContext";
-import { getLoggedInUserAPI, loginAPI } from "../Pages/authAPI";
+import { getLoggedInUserAPI, loginAPI } from "../userFetchAPI/authAPI";
 
 export function useLogin() {
   const [loading, setLoading] = useState(false);

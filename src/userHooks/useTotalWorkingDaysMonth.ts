@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getTotalWorkingDays } from "../WorkTimeMonth/getTotalWorkingDays";
+import { getTotalWorkingDaysAPI } from "../userFetchAPI/totalWorkingDaysAPI";
 
 interface TotalWorking {
   total_work_day: number;
@@ -13,7 +13,7 @@ export function useTotalWorkingDaysMonth(year: number, month: number) {
     const requestId = ++requestIdRef.current;
 
     try {
-      const data = await getTotalWorkingDays(year, month);
+      const data = await getTotalWorkingDaysAPI(year, month);
       if (requestId === requestIdRef.current) {
         setWorkingDays(data);
       }

@@ -1,8 +1,8 @@
 import { useParams } from "react-router";
 import { useNavigate } from "react-router";
-import { useGetSalaryEmployee } from "../../hooks/useGetSalary";
+import { useGetSalaryEmployee } from "../../userHooks/useGetSalary";
 import { FaUser, FaEnvelope } from "react-icons/fa";
-import { useEmployeeInfo } from "../../hooks/useEmployeeInfo";
+import { useEmployeeInfo } from "../../userHooks/useEmployeeInfo";
 import "./SalaryDetail.css";
 
 export function SalaryDetail() {
