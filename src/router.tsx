@@ -14,6 +14,7 @@ import { ChangePassword } from "./Pages/ChangePassword/changepassword";
 import { CreateEmployee } from "./Pages/CreateEmployee/CreateEmployee";
 import { BacsicInfo } from "./Pages/BacsicInfor/BacsicInfo";
 import { UpdateMyProfile } from "./Pages/ChangeSeflProfile/changeMyProfile";
+import { EmployeeManagement } from "./employeeManagement/employeeManagement";
 
 import { SalaryList } from "./Pages/SalaryList/SalaryList";
 import { HomePage } from "./HomeAdmin/HomePage";
@@ -53,6 +54,10 @@ export const router = createBrowserRouter([
         path: "/UpdateMyProfile",
         element: <UpdateMyProfile />,
       },
+      {
+        path: "/employeeManagement",
+        element: <EmployeeManagement />,
+      }
     ],
   },
   {

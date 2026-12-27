@@ -5,6 +5,7 @@ import { useTotalWorkingNight } from "../userHooks/useGetTotalWorkingNight.ts";
 import { formatMinutesJa } from "../utils/formatTime.ts";
 import { useGetCheckInOutDay } from "../userHooks/useGetCheckInOutDay.ts";
 import { Coffee, Moon, Sun } from "lucide-react";
+
 import {
   Bar,
   BarChart,
@@ -28,6 +29,7 @@ export function Home() {
   const { workingNight } = useTotalWorkingNight(year, month);
   const { data } = useGetCheckInOutDay();
   const { dataChart } = useAttendanceYearChart(year);
+
 
   const monthLabel = today.toLocaleDateString("ja-JP", {
     weekday: "short",

@@ -3,11 +3,11 @@ import { getTotalEmployee } from "../adminFetchAPI/getTotalEmployee";
 
 
 interface totalEmployee {
-    total_employee: string
+    total_employee: string;
 }
 
 export function useTotalEmloyee() {
-    const [totalEmployee, setTotalEmpoyee] = useState<totalEmployee | null>(null)
+    const [totalEmployee, setTotalEmpoyee] = useState<totalEmployee | null>(null);
     const requestIdRef = useRef(0);
 
     const fetchTotalEmployee = useCallback((async () => {
@@ -16,21 +16,21 @@ export function useTotalEmloyee() {
         try {
             const data = await getTotalEmployee();
             if (requestId === requestIdRef.current) {
-                setTotalEmpoyee(data)
+                setTotalEmpoyee(data);
             }
         } catch (error) {
             if (requestId === requestIdRef.current) {
-                console.log(error)
+                console.log(error);
             }
         }
-    }), [])
+    }), []);
     useEffect(() => {
-        void fetchTotalEmployee;
+        void fetchTotalEmployee();
         return () => {
-            requestIdRef.current += 1
+            requestIdRef.current += 1;
         };
-    }, [fetchTotalEmployee])
+    }, [fetchTotalEmployee]);
     return {
         totalEmployee
-    }
+    };
 }

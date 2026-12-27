@@ -41,7 +41,7 @@ export function MenuAdmin() {
             <button
               type="button"
               className={styles.menuItem}
-              onClick={() => navigate("/SalaryList")}
+              onClick={() => navigate("/employeeManagement")}
             >
               社員管理
             </button>

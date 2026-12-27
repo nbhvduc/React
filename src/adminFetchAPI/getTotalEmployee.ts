@@ -1,9 +1,9 @@
 import { API_BASE_URL } from "../config";
 
 export async function getTotalEmployee() {
-    const token = localStorage.getItem("jwt")
+    const token = localStorage.getItem("jwt");
 
-    const res = await fetch(`${API_BASE_URL}/Total_employee/`, {
+    const res = await fetch(`${API_BASE_URL}/users/get_all_employee/`, {
         method: "GET",
         headers: {
             Authorization: `Bearer ${token}`,
@@ -13,5 +13,5 @@ export async function getTotalEmployee() {
         throw new Error("Failed to Fetch");
 
     }
-    return res.json()
+    return res.json();
 }
