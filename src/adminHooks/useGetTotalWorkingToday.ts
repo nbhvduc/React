@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react"
-import { useCallback, useRef } from "react"
 import { getTotalWorkingTodayAPI } from "../adminFetchAPI/getTotalWorkingToday"
 
 interface TotalWorkingToday {
@@ -9,23 +8,22 @@ interface TotalWorkingToday {
 
 export function useGetTotalWorkingToday() {
     const [totalWorkingToday, setTotalWorkingToday] = useState<TotalWorkingToday | null>(null);
-    const requestIdRef = useRef(0);
-    const fetchTotalWorkingToday = useCallback(async () => {
-        const requestId = ++requestIdRef.current;
-        try {
-            const data = await getTotalWorkingTodayAPI();
-            if (requestId === requestIdRef.current) {
+    useEffect(() => {
+        let isActive = true;
+        const fetchTotalWorkingToday = async () => {
+            try {
+                const data = await getTotalWorkingTodayAPI();
+                if (!isActive) return;
                 setTotalWorkingToday(data);
-            }
-        } catch (error) {
-            if (requestId === requestIdRef.current) {
+            } catch (error: unknown) {
+                if (!isActive) return;
                 console.log(error);
             }
-        }
-    }, []);
-    useEffect(() => {
+        };
         void fetchTotalWorkingToday();
-        return () => { requestIdRef.current += 1; };
-    }, [fetchTotalWorkingToday]);
+        return () => {
+            isActive = false;
+        };
+    }, []);
     return { totalWorkingToday };
 }

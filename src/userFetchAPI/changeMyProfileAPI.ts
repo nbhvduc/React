@@ -1,10 +1,16 @@
 import { API_BASE_URL } from "../config";
 
-export async function updateMyProfileAPI(
-  name: string,
-  birthday: string,
-  phone: string,
-) {
+export type MyProfileUpdate = {
+  name: string;
+  birthday: string;
+  phone: string;
+};
+
+export async function updateMyProfileAPI({
+  name,
+  birthday,
+  phone,
+}: MyProfileUpdate) {
   const token = localStorage.getItem("jwt");
 
   const response = await fetch(

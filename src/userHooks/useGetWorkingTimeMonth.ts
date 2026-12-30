@@ -1,5 +1,5 @@
 import { getWorkingTimeMonthAPI } from "../userFetchAPI/workingTimeMonthAPI";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 interface WorkingTimeMonth {
   total_work_times: number;
@@ -8,30 +8,23 @@ interface WorkingTimeMonth {
 
 export function useGetWorkingTimeMonth(year: number, month: number) {
   const [totalTime, setTotalTime] = useState<WorkingTimeMonth | null>(null);
-  const requestIdRef = useRef(0);
-
-  const fetchTotalWorkingTime = useCallback(async () => {
-    const requestId = ++requestIdRef.current;
-
-    try {
-      const data = await getWorkingTimeMonthAPI(year, month);
-      if (requestId === requestIdRef.current) {
+  useEffect(() => {
+    let isActive = true;
+    const fetchTotalWorkingTime = async () => {
+      try {
+        const data = await getWorkingTimeMonthAPI(year, month);
+        if (!isActive) return;
         setTotalTime(data);
-      }
-    } catch (error) {
-      if (requestId === requestIdRef.current) {
+      } catch (error: unknown) {
+        if (!isActive) return;
         console.log(error);
       }
-    }
-  }, [year, month]);
-
-  useEffect(() => {
-    void fetchTotalWorkingTime();
-
-    return () => {
-      requestIdRef.current += 1;
     };
-  }, [fetchTotalWorkingTime]);
+    void fetchTotalWorkingTime();
+    return () => {
+      isActive = false;
+    };
+  }, [year, month]);
 
   return {
     totalTime,

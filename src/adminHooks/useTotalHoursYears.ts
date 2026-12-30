@@ -1,30 +1,27 @@
-import { useCallback, useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { getTotalHoursYear } from "../adminFetchAPI/getTotalHoursYear";
 import type { TotalHoursItems } from "../adminFetchAPI/getTotalHoursYear";
 
 
 export function useTotalHoursItems(year: number) {
     const [totalHours, setTotalhours] = useState<TotalHoursItems[]>([]);
-    const requestIdRef = useRef(0);
 
-    const fetchTotalHours = useCallback(async () => {
-        const resquestId = ++requestIdRef.current;
-        try {
-            const data = await getTotalHoursYear(year);
-            if (resquestId === requestIdRef.current) {
-                setTotalhours(data.items)
-            }
-        } catch (error) {
-            if (resquestId === requestIdRef.current) {
-                console.log(error)
-            }
-        }
-    }, [year])
     useEffect(() => {
+        let isActive = true;
+        const fetchTotalHours = async () => {
+            try {
+                const data = await getTotalHoursYear(year);
+                if (!isActive) return;
+                setTotalhours(data.items);
+            } catch (error: unknown) {
+                if (!isActive) return;
+                console.log(error);
+            }
+        };
         void fetchTotalHours();
         return () => {
-            requestIdRef.current += 1
+            isActive = false;
         };
-    }, [fetchTotalHours])
+    }, [year])
     return { totalHours }
 }

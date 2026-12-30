@@ -10,14 +10,22 @@ import ErrorPage from "./ErrorPage";
 import { InputOTP } from "./Pages/ForgotPassword/inputOTP";
 import { CreateNewPassword } from "./Pages/ForgotPassword/CreateNewPassword";
 import { SalaryDetail } from "./Pages/SalaryDetail/SalaryDetail";
+import { AdminSalaryDetail } from "./Pages/AdminSalaryDetail/AdminSalaryDetail";
 import { ChangePassword } from "./Pages/ChangePassword/changepassword";
-import { CreateEmployee } from "./Pages/CreateEmployee/CreateEmployee";
+import { AdminUpdateMyProfile } from "./Pages/AdminUpdateMyProfile/AdminUpdateMyProfile";
+
 import { BacsicInfo } from "./Pages/BacsicInfor/BacsicInfo";
 import { UpdateMyProfile } from "./Pages/ChangeSeflProfile/changeMyProfile";
 import { EmployeeManagement } from "./employeeManagement/employeeManagement";
+import { AttendanceManagement } from "./AttendanceManagement/AttendanceManagement";
+import { SalaryManagement } from "./salaryManagement/salaryManagement";
 
 import { SalaryList } from "./Pages/SalaryList/SalaryList";
-import { HomePage } from "./HomeAdmin/HomePage";
+import {
+  AdminDashboardPage,
+  AdminOnly,
+  HomePage,
+} from "./HomeAdmin/HomePage";
 
 export const router = createBrowserRouter([
   {
@@ -29,10 +37,42 @@ export const router = createBrowserRouter([
         index: true,
         element: <HomePage />,
       },
+      {
+        path: "/admin",
+        element: <AdminDashboardPage />,
+      },
 
       {
         path: "/SalaryList",
         element: <SalaryList />,
+      },
+      {
+        path: "/mySalaryList",
+        element: <SalaryList />,
+      },
+      {
+        path: "/admin/salary-list",
+        element: (
+          <AdminOnly>
+            <SalaryList detailPath="/admin/salary-detail" />
+          </AdminOnly>
+        ),
+      },
+      {
+        path: "/admin/salary-detail/:year/:month",
+        element: (
+          <AdminOnly>
+            <AdminSalaryDetail />
+          </AdminOnly>
+        ),
+      },
+      {
+        path: "/admin/update-profile",
+        element: (
+          <AdminOnly>
+            <AdminUpdateMyProfile />
+          </AdminOnly>
+        ),
       },
       {
         path: "/SalaryDetail/:year/:month",
@@ -42,10 +82,7 @@ export const router = createBrowserRouter([
         path: "/changepassword",
         element: <ChangePassword />,
       },
-      {
-        path: "/create_employee",
-        element: <CreateEmployee />,
-      },
+
       {
         path: "/BacsicInfo",
         element: <BacsicInfo />,
@@ -57,6 +94,14 @@ export const router = createBrowserRouter([
       {
         path: "/employeeManagement",
         element: <EmployeeManagement />,
+      },
+      {
+        path: "/attendanceManager",
+        element: <AttendanceManagement />
+      },
+      {
+        path: "/salaryManagement",
+        element: <SalaryManagement />
       }
     ],
   },

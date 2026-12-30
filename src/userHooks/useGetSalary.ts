@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   getSalaryDetailAPI,
   type SalaryInfo,
@@ -10,31 +10,24 @@ export function useGetSalaryEmployee(year: number, month: number) {
     month: number;
     data: SalaryInfo;
   } | null>(null);
-  const requestIdRef = useRef(0);
-
-  const fetchSalary = useCallback(async () => {
-    const requestId = ++requestIdRef.current;
-
-    try {
-      const data = await getSalaryDetailAPI(year, month);
-      if (requestId === requestIdRef.current) {
+  useEffect(() => {
+    let isActive = true;
+    setSalaryResult(null);
+    const fetchSalary = async () => {
+      try {
+        const data = await getSalaryDetailAPI(year, month);
+        if (!isActive) return;
         setSalaryResult({ year, month, data });
-      }
-    } catch (error: unknown) {
-      if (requestId === requestIdRef.current) {
+      } catch (error: unknown) {
+        if (!isActive) return;
         console.error("Failed to fetch salary information", error);
       }
-    }
-  }, [year, month]);
-
-  useEffect(() => {
-    setSalaryResult(null);
-    void fetchSalary();
-
-    return () => {
-      requestIdRef.current += 1;
     };
-  }, [fetchSalary]);
+    void fetchSalary();
+    return () => {
+      isActive = false;
+    };
+  }, [year, month]);
 
   const SalaryInfo =
     salaryResult?.year === year && salaryResult.month === month

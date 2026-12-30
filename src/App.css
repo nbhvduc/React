@@ -22,6 +22,15 @@
   min-width: 0;
 }
 
+.app-auth-status {
+  display: grid;
+  min-height: 100vh;
+  place-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+}
+
 .counter {
   font-size: 16px;
   padding: 5px 10px;

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getInForEmployee } from "../adminFetchAPI/getInforEmployee";
 
 export interface EmployeeInfo extends Record<string, unknown> {
@@ -78,36 +78,40 @@ export function useGetInfoEmployee() {
   const [employees, setEmployees] = useState<EmployeeInfo[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const requestIdRef = useRef(0);
-
-  useEffect(() => {
-    const requestId = ++requestIdRef.current;
-
-    void getInForEmployee()
-      .then((data: unknown) => {
-        if (requestId === requestIdRef.current) {
-          setEmployees(parseEmployeeInfoList(data));
-        }
-      })
-      .catch((requestError: unknown) => {
-        if (requestId === requestIdRef.current) {
-          setError(
-            requestError instanceof Error
-              ? requestError.message
-              : "社員詳細の取得に失敗しました",
-          );
-        }
-      })
-      .finally(() => {
-        if (requestId === requestIdRef.current) {
-          setIsLoading(false);
-        }
-      });
-
-    return () => {
-      requestIdRef.current += 1;
-    };
+  const [refreshKey, setRefreshKey] = useState(0);
+  const refetch = useCallback(() => {
+    setRefreshKey((key) => key + 1);
   }, []);
 
-  return { employees, isLoading, error };
+  useEffect(() => {
+    let isActive = true;
+    setIsLoading(true);
+    setError(null);
+
+    const fetchEmployeeInfo = async () => {
+      try {
+        const data: unknown = await getInForEmployee();
+        if (!isActive) return;
+        setEmployees(parseEmployeeInfoList(data));
+      } catch (requestError: unknown) {
+        if (!isActive) return;
+        setError(
+          requestError instanceof Error
+            ? requestError.message
+            : "社員詳細の取得に失敗しました",
+        );
+      } finally {
+        if (isActive) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    void fetchEmployeeInfo();
+    return () => {
+      isActive = false;
+    };
+  }, [refreshKey]);
+
+  return { employees, isLoading, error, refetch };
 }

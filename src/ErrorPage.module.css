@@ -1,0 +1,125 @@
+.page {
+  display: grid;
+  min-height: 100svh;
+  box-sizing: border-box;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse at top, #f7f9ff 0%, transparent 55%),
+    #f1f4fa;
+  color: #29344b;
+  text-align: center;
+}
+
+.card {
+  width: min(100%, 540px);
+  box-sizing: border-box;
+  padding: clamp(28px, 6vw, 48px);
+  border: 1px solid #e4e9f2;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 18px 50px rgb(38 54 84 / 10%);
+}
+
+.icon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 18px;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff0ed;
+  color: #bd3929;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #bd3929;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0 0 12px;
+  color: #1f2b43;
+  font-size: clamp(26px, 5vw, 34px);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.description {
+  margin: 0;
+  color: #65718a;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.errorDetails {
+  margin: 22px 0;
+  padding: 14px 16px;
+  overflow-wrap: anywhere;
+  border: 1px solid #f0d5d1;
+  border-radius: 10px;
+  background: #fff8f7;
+  color: #713c36;
+  font: 13px/1.55 ui-monospace, Consolas, monospace;
+  text-align: left;
+  white-space: pre-wrap;
+}
+
+.reloadButton {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 9px;
+  background: #315fc5;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  transition: background 150ms ease, transform 150ms ease;
+}
+
+.reloadButton:hover {
+  transform: translateY(-1px);
+  background: #244fae;
+}
+
+.reloadButton:focus-visible {
+  outline: 3px solid #9cb8f3;
+  outline-offset: 3px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .page {
+    background:
+      radial-gradient(ellipse at top, #202a40 0%, transparent 55%),
+      #151a24;
+    color: #e5eaf4;
+  }
+
+  .card {
+    border-color: #30394b;
+    background: #202735;
+    box-shadow: 0 18px 50px rgb(0 0 0 / 25%);
+  }
+
+  .title {
+    color: #f0f3fa;
+  }
+
+  .description {
+    color: #aab5c9;
+  }
+
+  .errorDetails {
+    border-color: #553a3a;
+    background: #302729;
+    color: #f0c2bb;
+  }
+}

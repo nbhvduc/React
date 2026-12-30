@@ -1,5 +1,5 @@
 import { getEmployed } from "../adminFetchAPI/getEmployed";
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 
 interface employed {
     total_employee_active: string;
@@ -7,30 +7,23 @@ interface employed {
 
 export function useTotalEmployed() {
     const [totalEmployed, setGetTotalEmployed] = useState<employed | null>(null);
-    const requestIdRef = useRef(0);
 
-    const fetchEmployed = useCallback((async () => {
-
-        const requestId = requestIdRef.current;
-
-        try {
-            const data = await getEmployed();
-            if (requestId === requestIdRef.current) {
+    useEffect(() => {
+        let isActive = true;
+        const fetchEmployed = async () => {
+            try {
+                const data = await getEmployed();
+                if (!isActive) return;
                 setGetTotalEmployed(data);
-
-            }
-
-        } catch (error) {
-            if (requestId === requestIdRef.current) {
+            } catch (error: unknown) {
+                if (!isActive) return;
                 console.log(error);
             }
-        }
-    }), []);
-    useEffect(() => {
+        };
         void fetchEmployed();
         return () => {
-            requestIdRef.current += 1;
+            isActive = false;
         };
-    }, [fetchEmployed]);
+    }, []);
     return { totalEmployed };
 }

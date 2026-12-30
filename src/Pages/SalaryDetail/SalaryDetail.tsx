@@ -1,58 +1,84 @@
-import { useParams } from "react-router";
-import { useNavigate } from "react-router";
-import { useGetSalaryEmployee } from "../../userHooks/useGetSalary";
-import { FaUser, FaEnvelope } from "react-icons/fa";
+import { FaEnvelope, FaUser } from "react-icons/fa";
+import { Navigate, useNavigate, useParams } from "react-router";
 import { useEmployeeInfo } from "../../userHooks/useEmployeeInfo";
+import { useGetSalaryEmployee } from "../../userHooks/useGetSalary";
 import "./SalaryDetail.css";
 
-export function SalaryDetail() {
+type SalaryDetailProps = {
+  detailPath?: string;
+  listPath?: string;
+};
+
+export function SalaryDetail({
+  detailPath = "/SalaryDetail",
+  listPath = "/SalaryList",
+}: SalaryDetailProps) {
   const { year, month } = useParams();
-  const navigate = useNavigate();
   const selectedYear = Number(year);
   const selectedMonth = Number(month);
-  const selectedDate = new Date(selectedYear, selectedMonth - 1, 1);
-  const { SalaryInfo } = useGetSalaryEmployee(selectedYear, selectedMonth);
+
+  if (
+    !Number.isInteger(selectedYear) ||
+    selectedYear < 1 ||
+    !Number.isInteger(selectedMonth) ||
+    selectedMonth < 1 ||
+    selectedMonth > 12
+  ) {
+    return <Navigate to={listPath} replace />;
+  }
+
+  return (
+    <SalaryDetailContent
+      year={selectedYear}
+      month={selectedMonth}
+      detailPath={detailPath}
+    />
+  );
+}
+
+function SalaryDetailContent({
+  year,
+  month,
+  detailPath,
+}: {
+  year: number;
+  month: number;
+  detailPath: string;
+}) {
+  const navigate = useNavigate();
+  const selectedDate = new Date(year, month - 1, 1);
+  const { SalaryInfo } = useGetSalaryEmployee(year, month);
   const { employee } = useEmployeeInfo();
 
-  const goToPreviousMonth = () => {
-    const previousMonth = new Date(selectedYear, selectedMonth - 2, 1);
-    navigate(
-      `/SalaryDetail/${previousMonth.getFullYear()}/${previousMonth.getMonth() + 1}`,
-    );
-  };
-
-  const goToNextMonth = () => {
-    const nextMonth = new Date(selectedYear, selectedMonth, 1);
-    navigate(
-      `/SalaryDetail/${nextMonth.getFullYear()}/${nextMonth.getMonth() + 1}`,
-    );
-  };
+  function navigateToMonth(offset: number) {
+    const targetDate = new Date(year, month - 1 + offset, 1);
+    navigate(`${detailPath}/${targetDate.getFullYear()}/${targetDate.getMonth() + 1}`);
+  }
 
   const today = new Date();
   const isCurrentOrFutureMonth =
-    selectedYear > today.getFullYear() ||
-    (selectedYear === today.getFullYear() &&
-      selectedMonth >= today.getMonth() + 1);
-
+    year > today.getFullYear() ||
+    (year === today.getFullYear() && month >= today.getMonth() + 1);
   const monthLabel = selectedDate.toLocaleDateString("ja-JP", {
     month: "long",
     year: "numeric",
   });
+
   return (
     <div className="salary-detail-page">
-      <nav className="salary-month-navigation">
+      <nav className="salary-month-navigation" aria-label="給与明細の月を移動">
         <button
           className="goToPreviousMonth"
           type="button"
-          onClick={goToPreviousMonth}
+          onClick={() => navigateToMonth(-1)}
         >
           ＜先月
         </button>
-        <div className="monthLabel">{monthLabel}</div>
+        <h1 className="monthLabel">{monthLabel}</h1>
         <button
           className="goToNextMonth"
           type="button"
-          onClick={goToNextMonth}
+          onClick={() => navigateToMonth(1)}
           disabled={isCurrentOrFutureMonth}
         >
           ＞来月
@@ -61,11 +87,11 @@ export function SalaryDetail() {
       <div className="salary-overview">
         <section className="salary-profile-panel">
           <div>
-            <h3 className="employee-name">
-              <FaUser className="icon-employee" />
+            <h2 className="employee-name">
+              <FaUser className="icon-employee" aria-hidden="true" />
               給与明細
-            </h3>
-            <p className="p"> 給与の詳細を確認できます。</p>
+            </h2>
+            <p className="p">給与の詳細を確認できます。</p>
           </div>
           <div className="salary-employee-card">
             <div className="name-role-row">
@@ -76,26 +102,25 @@ export function SalaryDetail() {
             </div>
             <div className="info-grid-container-email">
               <div className="icon-user">
-                <FaEnvelope className="icon" />
+                <FaEnvelope className="icon" aria-hidden="true" />
                 <span className="email-label">メールアドレス</span>
               </div>
-              <span> {employee?.email}</span>
+              <span>{employee?.email}</span>
             </div>
             <div className="info-grid-container-role">
               <div className="icon-user">
-                <FaUser className="icon" />
+                <FaUser className="icon" aria-hidden="true" />
                 <span>役割</span>
               </div>
-              <span>{employee?.role_label} </span>
+              <span>{employee?.role_label}</span>
             </div>
           </div>
         </section>
-        <section className="salary-breakdown">
+        <section className="salary-breakdown" aria-label="給与の内訳">
           <div className="info-row">
             <div className="info-lable">給与タイプ</div>
             <div className="info-value">{SalaryInfo?.salary_type_label}</div>
           </div>
-
           <div className="info-row">
             <div className="info-lable">基本給</div>
             <div className="info-value">{SalaryInfo?.base_salary}</div>

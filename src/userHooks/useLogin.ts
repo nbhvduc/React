@@ -40,7 +40,7 @@ export function useLogin() {
         const fallbackUser: User = {
           id: loginResponse.id ?? 0,
           email: loginResponse.email ?? email,
-          role: loginResponse.role === "admin" ? "admin" : "user",
+          role: loginResponse.role ?? "user",
           name: loginResponse.name ?? loginResponse.username ?? email,
           employee_code: loginResponse.employee_code ?? "",
           is_active: loginResponse.is_active ?? true,
@@ -53,7 +53,7 @@ export function useLogin() {
         redirectTimeoutRef.current = setTimeout(() => {
           redirectTimeoutRef.current = null;
           navigate("/");
-        }, 500);
+        }, 250);
       } catch (error: unknown) {
         console.error(error);
         setErrorMessage(

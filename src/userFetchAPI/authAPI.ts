@@ -15,7 +15,7 @@ export interface LoginResponse {
   access_token: string;
   id?: number | null;
   email?: string | null;
-  role?: string | null;
+  role?: User["role"] | null;
   name?: string | null;
   username?: string | null;
   employee_code?: string | null;
@@ -30,6 +30,14 @@ function optionalString(value: unknown): string | null | undefined {
   return typeof value === "string" || value === null ? value : undefined;
 }
 
+function optionalRole(value: unknown): User["role"] | null | undefined {
+  return value === "admin" || value === "manager" || value === "user"
+    ? value
+    : value === null
+      ? null
+      : undefined;
+}
+
 function parseLoginResponse(value: unknown): LoginResponse {
   if (!isRecord(value) || typeof value.access_token !== "string") {
     throw new Error("ログイン応答を読み取れませんでした");
@@ -39,7 +47,7 @@ function parseLoginResponse(value: unknown): LoginResponse {
     access_token: value.access_token,
     id: typeof value.id === "number" || value.id === null ? value.id : undefined,
     email: optionalString(value.email),
-    role: optionalString(value.role),
+    role: optionalRole(value.role),
     name: optionalString(value.name),
     username: optionalString(value.username),
     employee_code: optionalString(value.employee_code),
@@ -118,7 +126,7 @@ export async function getLoggedInUserAPI(
   return {
     ...(typeof body.id === "number" ? { id: body.id } : {}),
     ...(typeof body.email === "string" ? { email: body.email } : {}),
-    ...(body.role === "admin" || body.role === "user"
+    ...(body.role === "admin" || body.role === "manager" || body.role === "user"
       ? { role: body.role }
       : {}),
     ...(typeof body.name === "string" ? { name: body.name } : {}),

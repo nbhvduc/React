@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { getTotalOverTimeAPI } from "../adminFetchAPI/getTotalOverTime";
 
 interface TotalOverTime {
@@ -7,24 +7,23 @@ interface TotalOverTime {
 
 export function useGetTotalOverTime() {
     const [totalOverTime, setTotalOverTime] = useState<TotalOverTime | null>(null);
-    const requestIDRef = useRef(0);
-    const fetchTotalOverTime = useCallback(async () => {
-        const requestId = ++requestIDRef.current;
-        try {
-            const data = await getTotalOverTimeAPI();
-            if (requestId === requestIDRef.current) {
+    useEffect(() => {
+        let isActive = true;
+        const fetchTotalOverTime = async () => {
+            try {
+                const data = await getTotalOverTimeAPI();
+                if (!isActive) return;
                 setTotalOverTime(data);
-            }
-        } catch (error) {
-            if (requestId === requestIDRef.current) {
+            } catch (error: unknown) {
+                if (!isActive) return;
                 console.error("Error fetching total overtime:", error);
             }
-        }
-    }, []);
-    useEffect(() => {
+        };
         void fetchTotalOverTime();
-        return () => { requestIDRef.current += 1; };
-    }, [fetchTotalOverTime]);
+        return () => {
+            isActive = false;
+        };
+    }, []);
     return { totalOverTime };
 
 }

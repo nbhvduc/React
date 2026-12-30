@@ -17,6 +17,18 @@ import {
     useSearchEmployee,
     type EmployeeSearchResult,
 } from "../adminHooks/useSearchEmployee";
+import {
+    useAdminUpdateRoleEmployee,
+    useAdminUpdateSalaryEmployee,
+} from "../adminHooks/useAminUpdateEmployee";
+import type {
+    Role,
+    SalaryType,
+    UpdateSalaryBody,
+} from "../adminFetchAPI/getAdminUpdateEmployeeApi";
+import { useDeleteEmployee } from "../adminHooks/useDeleteEmployee";
+import { ModalConfirm } from "../Pages/ModalConfirm/ModalConfirm";
+import { useUser } from "../context/userProvider";
 import styles from "./employeeManagement.module.css";
 
 const fieldAliases = {
@@ -98,6 +110,61 @@ function displayDetailValue(key: string, value: unknown): string {
     return displayValue(value);
 }
 
+function getFormValue(employee: EmployeeSearchResult, key: string): string {
+    const value = employee[key];
+    return typeof value === "string" || typeof value === "number"
+        ? String(value)
+        : "";
+}
+
+function getInitialRole(employee: EmployeeSearchResult): Role {
+    const role = getValue(employee, ["role"]);
+    const roleLabel = getValue(employee, ["role_label"]);
+    return role === "manager" || roleLabel === "マネージャー"
+        ? "manager"
+        : "employee";
+}
+
+function getInitialSalaryType(employee: EmployeeSearchResult): SalaryType {
+    const salaryType = getValue(employee, ["salary_type"]);
+    const salaryTypeLabel = getValue(employee, ["salary_type_label"]);
+    return salaryType === "hourly" || salaryTypeLabel === "時給"
+        ? "hourly"
+        : "monthly";
+}
+
+function getEmployeeId(employee: EmployeeSearchResult): number | null {
+    const value = getValue(employee, ["id", "employee_id"]);
+    if (typeof value === "number") {
+        return Number.isSafeInteger(value) && value > 0 ? value : null;
+    }
+    if (typeof value !== "string" || !/^\d+$/.test(value.trim())) {
+        return null;
+    }
+    const employeeId = Number(value);
+    return Number.isSafeInteger(employeeId) && employeeId > 0 ? employeeId : null;
+}
+
+function findEmployeeInfo(
+    employee: EmployeeSearchResult,
+    employeeInfos: EmployeeSearchResult[],
+): EmployeeSearchResult | null {
+    const id = getValue(employee, ["id", "employee_id"]);
+    if (id !== undefined) {
+        const matchById = employeeInfos.find(
+            (info) => String(info.id) === String(id),
+        );
+        if (matchById) {
+            return matchById;
+        }
+    }
+
+    const employeeCode = getValue(employee, ["employee_code"]);
+    return employeeInfos.find(
+        (info) => employeeCode !== undefined && info.employee_code === employeeCode,
+    ) ?? null;
+}
+
 function getEmployeeName(employee: EmployeeSearchResult): string {
     return displayValue(getValue(employee, fieldAliases.name));
 }
@@ -120,7 +187,342 @@ function getDetails(employee: EmployeeSearchResult) {
     );
 }
 
+type EmployeeDeleteDialogProps = {
+    employee: EmployeeSearchResult;
+    employeeId: number;
+    onCancel: () => void;
+    onDeleted: () => void;
+};
+
+function EmployeeDeleteDialog({
+    employee,
+    employeeId,
+    onCancel,
+    onDeleted,
+}: EmployeeDeleteDialogProps) {
+    const { fetchDeleteEmployee } = useDeleteEmployee(employeeId);
+    const [showConfirm, setShowConfirm] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+    async function deleteEmployee() {
+        if (isDeleting) {
+            return;
+        }
+
+        setIsDeleting(true);
+        setShowConfirm(false);
+        setErrorMessage(null);
+        try {
+            await fetchDeleteEmployee();
+            onDeleted();
+        } catch (error: unknown) {
+            setErrorMessage(
+                error instanceof Error
+                    ? error.message
+                    : "社員の削除に失敗しました",
+            );
+        } finally {
+            setIsDeleting(false);
+        }
+    }
+
+    return (
+        <>
+            <div className={styles.modalBackdrop}>
+                <section
+                    className={styles.detailDialog}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="employee-delete-title"
+                >
+                    <header className={styles.dialogHeader}>
+                        <div>
+                            <p>EMPLOYEE PROFILE</p>
+                            <h2 id="employee-delete-title">
+                                {getEmployeeName(employee)}
+                            </h2>
+                        </div>
+                        <button
+                            className={styles.closeButton}
+                            type="button"
+                            aria-label="閉じる"
+                            onClick={onCancel}
+                            disabled={isDeleting}
+                        >
+                            <X size={20} />
+                        </button>
+                    </header>
+                    <dl className={styles.detailGrid}>
+                        {getDetails(employee).map(([key, value]) => (
+                            <div key={key}>
+                                <dt>{detailLabels[key] ?? key.replaceAll("_", " ")}</dt>
+                                <dd>{displayDetailValue(key, value)}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                    {errorMessage && (
+                        <p className={styles.detailError} role="alert">
+                            削除できませんでした: {errorMessage}
+                        </p>
+                    )}
+                    <div className={styles.deleteActions}>
+                        <button
+                            className={styles.editCancelButton}
+                            type="button"
+                            onClick={onCancel}
+                            disabled={isDeleting}
+                        >
+                            キャンセル
+                        </button>
+                        <button
+                            className={styles.deleteConfirmButton}
+                            type="button"
+                            onClick={() => setShowConfirm(true)}
+                            disabled={isDeleting}
+                        >
+                            削除
+                        </button>
+                    </div>
+                </section>
+            </div>
+            {showConfirm && (
+                <ModalConfirm
+                    message={`${getEmployeeName(employee)}を削除しますか？`}
+                    title="削除確認"
+                    confirmLabel={isDeleting ? "削除中..." : "削除する"}
+                    variant="danger"
+                    onConfirm={() => void deleteEmployee()}
+                    onCancel={() => setShowConfirm(false)}
+                />
+            )}
+        </>
+    );
+}
+
+type EmployeeEditDialogProps = {
+    employee: EmployeeSearchResult;
+    employeeId: number;
+    onClose: () => void;
+    onRefresh: () => void;
+};
+
+function EmployeeEditDialog({
+    employee,
+    employeeId,
+    onClose,
+    onRefresh,
+}: EmployeeEditDialogProps) {
+    const { fetchAdminUpdateSalaryEmployee } =
+        useAdminUpdateSalaryEmployee(employeeId);
+    const { fetchAdminUpdateRoleEmployee } =
+        useAdminUpdateRoleEmployee(employeeId);
+    const [role, setRole] = useState<Role>(() => getInitialRole(employee));
+    const [salaryType, setSalaryType] = useState<SalaryType>(() =>
+        getInitialSalaryType(employee),
+    );
+    const [salaryFields, setSalaryFields] = useState({
+        base_salary: getFormValue(employee, "base_salary"),
+        allowance: getFormValue(employee, "allowance"),
+        overtime_pay: getFormValue(employee, "overtime_pay"),
+        night_pay: getFormValue(employee, "night_pay"),
+        holiday_pay: getFormValue(employee, "holiday_pay"),
+        overtime_rate: getFormValue(employee, "overtime_rate"),
+    });
+    const [showConfirm, setShowConfirm] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+    function updateSalaryField(
+        field: keyof typeof salaryFields,
+        value: string,
+    ) {
+        setSalaryFields((currentFields) => ({
+            ...currentFields,
+            [field]: value,
+        }));
+    }
+
+    async function saveChanges() {
+        if (isSaving) {
+            return;
+        }
+
+        setIsSaving(true);
+        setShowConfirm(false);
+        setErrorMessage(null);
+        const salary: UpdateSalaryBody = {
+            salary_type: salaryType,
+            base_salary: Number(salaryFields.base_salary),
+            allowance: Number(salaryFields.allowance),
+            overtime_pay: Number(salaryFields.overtime_pay),
+            night_pay: Number(salaryFields.night_pay),
+            holiday_pay: Number(salaryFields.holiday_pay),
+            overtime_rate: Number(salaryFields.overtime_rate),
+        };
+
+        try {
+            const [roleResult, salaryResult] = await Promise.allSettled([
+                fetchAdminUpdateRoleEmployee({ role }),
+                fetchAdminUpdateSalaryEmployee(salary),
+            ]);
+            onRefresh();
+
+            const updateErrors: string[] = [];
+            if (roleResult.status === "rejected") {
+                updateErrors.push(
+                    `役職: ${roleResult.reason instanceof Error
+                        ? roleResult.reason.message
+                        : "更新に失敗しました"
+                    }`,
+                );
+            }
+            if (salaryResult.status === "rejected") {
+                updateErrors.push(
+                    `給与情報: ${salaryResult.reason instanceof Error
+                        ? salaryResult.reason.message
+                        : "更新に失敗しました"
+                    }`,
+                );
+            }
+
+            if (updateErrors.length > 0) {
+                setErrorMessage(updateErrors.join(" / "));
+            } else {
+                onClose();
+            }
+        } finally {
+            setIsSaving(false);
+        }
+    }
+
+    return (
+        <>
+            <div className={styles.modalBackdrop}>
+                <section
+                    className={`${styles.detailDialog} ${styles.editDialog}`}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="employee-edit-title"
+                >
+                    <header className={styles.dialogHeader}>
+                        <div>
+                            <p>EMPLOYEE PROFILE</p>
+                            <h2 id="employee-edit-title">
+                                {getEmployeeName(employee)}を編集
+                            </h2>
+                        </div>
+                        <button
+                            className={styles.closeButton}
+                            type="button"
+                            aria-label="閉じる"
+                            onClick={onClose}
+                            disabled={isSaving}
+                        >
+                            <X size={20} />
+                        </button>
+                    </header>
+                    <form
+                        className={styles.editForm}
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            setErrorMessage(null);
+                            setShowConfirm(true);
+                        }}
+                    >
+                        <label className={styles.editField}>
+                            <span>役職</span>
+                            <select
+                                value={role}
+                                onChange={(event) =>
+                                    setRole(event.target.value as Role)
+                                }
+                                disabled={isSaving}
+                            >
+                                <option value="manager">マネージャー</option>
+                                <option value="employee">社員</option>
+                            </select>
+                        </label>
+                        <label className={styles.editField}>
+                            <span>給与形態</span>
+                            <select
+                                value={salaryType}
+                                onChange={(event) =>
+                                    setSalaryType(event.target.value as SalaryType)
+                                }
+                                disabled={isSaving}
+                            >
+                                <option value="hourly">時給</option>
+                                <option value="monthly">月給</option>
+                            </select>
+                        </label>
+                        {(
+                            [
+                                ["base_salary", "基本給"],
+                                ["allowance", "手当"],
+                                ["overtime_pay", "残業手当"],
+                                ["night_pay", "深夜手当"],
+                                ["holiday_pay", "休日手当"],
+                                ["overtime_rate", "残業割増率"],
+                            ] as const
+                        ).map(([field, label]) => (
+                            <label className={styles.editField} key={field}>
+                                <span>{label}</span>
+                                <input
+                                    type="number"
+                                    min="0"
+                                    step="any"
+                                    required
+                                    value={salaryFields[field]}
+                                    onChange={(event) =>
+                                        updateSalaryField(field, event.target.value)
+                                    }
+                                    disabled={isSaving}
+                                />
+                            </label>
+                        ))}
+                        {errorMessage && (
+                            <p className={styles.detailError} role="alert">
+                                {errorMessage}
+                            </p>
+                        )}
+                        <div className={styles.editActions}>
+                            <button
+                                className={styles.editCancelButton}
+                                type="button"
+                                onClick={onClose}
+                                disabled={isSaving}
+                            >
+                                キャンセル
+                            </button>
+                            <button
+                                className={styles.editSaveButton}
+                                type="submit"
+                                disabled={isSaving}
+                            >
+                                {isSaving ? "更新中..." : "更新内容を確認"}
+                            </button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+            {showConfirm && (
+                <ModalConfirm
+                    message="社員情報を変更しますか？"
+                    title="変更確認"
+                    confirmLabel="変更する"
+                    variant="primary"
+                    onConfirm={() => void saveChanges()}
+                    onCancel={() => setShowConfirm(false)}
+                />
+            )}
+        </>
+    );
+}
+
 export function EmployeeManagement() {
+    const { user } = useUser();
+    const canEditEmployees = user?.role === "admin";
     const { totalEmployee } = useTotalEmloyee();
     const { totalEmployed } = useTotalEmployed();
     const { totalResigned } = useTotalResigned();
@@ -128,13 +530,27 @@ export function EmployeeManagement() {
         employees: employeeInfos,
         isLoading: isInfoLoading,
         error: infoError,
+        refetch: refetchEmployeeInfos,
     } = useGetInfoEmployee();
     const [keyword, setKeyword] = useState("");
     const [showSuggestions, setShowSuggestions] = useState(false);
     const [visibleCount, setVisibleCount] = useState(6);
     const [selectedEmployee, setSelectedEmployee] =
         useState<EmployeeSearchResult | null>(null);
-    const { employees, isLoading, error } = useSearchEmployee(keyword);
+    const [editingEmployee, setEditingEmployee] = useState<{
+        employee: EmployeeSearchResult;
+        employeeId: number;
+    } | null>(null);
+    const [deletingEmployee, setDeletingEmployee] = useState<{
+        employee: EmployeeSearchResult;
+        employeeId: number;
+    } | null>(null);
+    const {
+        employees,
+        isLoading,
+        error,
+        refetch: refetchSearch,
+    } = useSearchEmployee(keyword);
     const listEmployees = keyword.trim() ? employees : employeeInfos;
     const listLoading = keyword.trim() ? isLoading : isInfoLoading;
     const listError = keyword.trim() ? error : infoError;
@@ -245,7 +661,7 @@ export function EmployeeManagement() {
                             setShowSuggestions(true);
                         }}
                         onFocus={() => setShowSuggestions(true)}
-                        onBlur={() => window.setTimeout(() => setShowSuggestions(false), 120)}
+                        onBlur={() => window.setTimeout(() => setShowSuggestions(false), 100)}
                         placeholder="社員番号、氏名"
                         aria-label="社員番号、氏名"
                         aria-autocomplete="list"
@@ -368,24 +784,60 @@ export function EmployeeManagement() {
                                                         <Eye size={15} />
                                                         詳細
                                                     </button>
-                                                    <button
-                                                        className={styles.iconButton}
-                                                        type="button"
-                                                        aria-label={`${getEmployeeName(employee)}を編集`}
-                                                        title="編集API連携予定"
-                                                        disabled
-                                                    >
-                                                        <Pencil size={15} />
-                                                    </button>
-                                                    <button
-                                                        className={`${styles.iconButton} ${styles.deleteButton}`}
-                                                        type="button"
-                                                        aria-label={`${getEmployeeName(employee)}を削除`}
-                                                        title="削除API連携予定"
-                                                        disabled
-                                                    >
-                                                        <Trash2 size={15} />
-                                                    </button>
+                                                    {canEditEmployees && (
+                                                        <button
+                                                            className={styles.iconButton}
+                                                            type="button"
+                                                            aria-label={`${getEmployeeName(employee)}を編集`}
+                                                            title={
+                                                                getEmployeeId(employee) === null
+                                                                    ? "社員IDが確認できないため編集できません"
+                                                                    : "社員情報を編集"
+                                                            }
+                                                            disabled={getEmployeeId(employee) === null}
+                                                            onClick={() => {
+                                                                const employeeId = getEmployeeId(employee);
+                                                                if (employeeId === null) {
+                                                                    return;
+                                                                }
+                                                                setEditingEmployee({
+                                                                    employee:
+                                                                        findEmployeeInfo(employee, employeeInfos) ??
+                                                                        employee,
+                                                                    employeeId,
+                                                                });
+                                                            }}
+                                                        >
+                                                            <Pencil size={15} />
+                                                        </button>
+                                                    )}
+                                                    {canEditEmployees && (
+                                                        <button
+                                                            className={`${styles.iconButton} ${styles.deleteButton}`}
+                                                            type="button"
+                                                            aria-label={`${getEmployeeName(employee)}を削除`}
+                                                            title={
+                                                                getEmployeeId(employee) === null
+                                                                    ? "社員IDが確認できないため削除できません"
+                                                                    : "社員情報を削除"
+                                                            }
+                                                            disabled={getEmployeeId(employee) === null}
+                                                            onClick={() => {
+                                                                const employeeId = getEmployeeId(employee);
+                                                                if (employeeId === null) {
+                                                                    return;
+                                                                }
+                                                                setDeletingEmployee({
+                                                                    employee:
+                                                                        findEmployeeInfo(employee, employeeInfos) ??
+                                                                        employee,
+                                                                    employeeId,
+                                                                });
+                                                            }}
+                                                        >
+                                                            <Trash2 size={15} />
+                                                        </button>
+                                                    )}
                                                 </div>
                                             </td>
                                         </tr>
@@ -473,6 +925,29 @@ export function EmployeeManagement() {
                         )}
                     </section>
                 </div>
+            )}
+            {editingEmployee && (
+                <EmployeeEditDialog
+                    employee={editingEmployee.employee}
+                    employeeId={editingEmployee.employeeId}
+                    onClose={() => setEditingEmployee(null)}
+                    onRefresh={() => {
+                        refetchEmployeeInfos();
+                        refetchSearch();
+                    }}
+                />
+            )}
+            {deletingEmployee && (
+                <EmployeeDeleteDialog
+                    employee={deletingEmployee.employee}
+                    employeeId={deletingEmployee.employeeId}
+                    onCancel={() => setDeletingEmployee(null)}
+                    onDeleted={() => {
+                        refetchEmployeeInfos();
+                        refetchSearch();
+                        setDeletingEmployee(null);
+                    }}
+                />
             )}
         </main>
     );

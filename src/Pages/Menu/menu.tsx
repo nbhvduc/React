@@ -52,7 +52,7 @@ export function Menu() {
           </li>
           <li
             onClick={() => {
-              navigate("/SalaryList");
+              navigate(user?.role === "manager" ? "/mySalaryList" : "/SalaryList");
             }}
           >
             <FaRegFileAlt className="icons" />
@@ -72,8 +72,24 @@ export function Menu() {
             }}
           >
             <FaCogs className="icons" />
-            パスワード設定
+            パスワードの変更
           </li>
+          {user?.role === "manager" && (
+            <li
+              role="button"
+              tabIndex={0}
+              onClick={() => navigate("/admin")}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  navigate("/admin");
+                }
+              }}
+            >
+              <FaCogs className="icons" />
+              管理画面
+            </li>
+          )}
           <li
             role="button"
             tabIndex={0}

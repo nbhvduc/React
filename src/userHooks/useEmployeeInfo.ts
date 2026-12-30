@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { getBasicInfoAPI } from "../userFetchAPI/basicInfoAPI";
 
@@ -19,30 +19,28 @@ interface Employee {
 
 export function useEmployeeInfo() {
   const [employee, setEmployee] = useState<Employee | null>(null);
-  const requestIdRef = useRef(0);
-
-  const getEmployee = useCallback(async () => {
-    const requestId = ++requestIdRef.current;
-
-    try {
-      const data = await getBasicInfoAPI();
-      if (requestId === requestIdRef.current) {
-        setEmployee(data);
-      }
-    } catch (error) {
-      if (requestId === requestIdRef.current) {
-        console.log(error);
-      }
-    }
+  const [refreshKey, setRefreshKey] = useState(0);
+  const getEmployee = useCallback(() => {
+    setRefreshKey((key) => key + 1);
   }, []);
 
   useEffect(() => {
-    void getEmployee();
-
-    return () => {
-      requestIdRef.current += 1;
+    let isActive = true;
+    const fetchEmployee = async () => {
+      try {
+        const data = await getBasicInfoAPI();
+        if (!isActive) return;
+        setEmployee(data);
+      } catch (error: unknown) {
+        if (!isActive) return;
+        console.log(error);
+      }
     };
-  }, [getEmployee]);
+    void fetchEmployee();
+    return () => {
+      isActive = false;
+    };
+  }, [refreshKey]);
 
   return {
     employee,

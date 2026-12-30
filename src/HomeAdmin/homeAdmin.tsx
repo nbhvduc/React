@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useUser } from "../context/userProvider";
 import { useGetTotalEmployee } from "../adminHooks/useGetTotalEmployee";
 import { useGetTotalWorkingToday } from "../adminHooks/useGetTotalWorkingToday";
 import { useGetTotalOverTime } from "../adminHooks/useGetTotalOverTime";
@@ -10,6 +11,7 @@ import "../Home/Home.css";
 import "./HomeAdmin.css";
 
 export function HomeAdmin() {
+  const { user } = useUser();
   const today = new Date();
   const year = today.getFullYear()
   const [showAllAttendance, setShowAllAttendance] = useState(false);
@@ -38,7 +40,9 @@ export function HomeAdmin() {
       <header className="header-and-label">
         <div className="home-header">
           <p className="home-greeting">ホームページ</p>
-          <h1 className="home-user">ようこそ,管理者さん</h1>
+          <h1 className="home-user">
+            ようこそ,{user?.role === "manager" ? "マネージャー" : "管理者"}さん
+          </h1>
         </div>
         <time className="monthLabelHome" dateTime={dateTime}>
           <svg

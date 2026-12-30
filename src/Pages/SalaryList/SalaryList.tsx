@@ -1,74 +1,62 @@
-import "./SalaryList.css";
-import { useState, type ChangeEvent } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router";
+import "./SalaryList.css";
 
-export function SalaryList() {
-  const [selectYear, setSelectYear] = useState("2026");
-  const [isSelectYear, setIsSelectYear] = useState(false);
+const years = ["2024", "2025", "2026", "2027", "2028", "2029", "2030"];
+const months = Array.from({ length: 12 }, (_, index) => index + 1);
+
+type SalaryListProps = {
+  detailPath?: string;
+};
+
+export function SalaryList({
+  detailPath = "/SalaryDetail",
+}: SalaryListProps) {
+  const [selectedYear, setSelectedYear] = useState("2026");
   const navigate = useNavigate();
 
-  const years = ["2024", "2025", "2026", "2027", "2028", "2029", "2030"];
-
-  function handleSalaryDetail(month: string) {
-    navigate(`/SalaryDetail/${selectYear}/${month}`);
+  function handleSalaryDetail(month: number) {
+    navigate(`${detailPath}/${selectedYear}/${month}`);
   }
-
-  function handleSelectYear(e: ChangeEvent<HTMLSelectElement>) {
-    setSelectYear(e.target.value);
-  }
-
-  function handleToggleSelectYear() {
-    setIsSelectYear((prev) => !prev);
-  }
-
-  const classSelectYear = ["select-year", isSelectYear ? "open" : ""].join(" ");
-  console.log(classSelectYear);
 
   return (
-    <div>
-      <div className="content-box-salary">
-        <div className="title-salary">
-          <h4>Web給与明細</h4>
-          <span>ご覧になりたい対象月を選択してください。</span>
-        </div>
-        <div className="salary-content">
-          <div className={classSelectYear} onClick={handleToggleSelectYear}>
-            <select
-              style={{ cursor: "pointer" }}
-              value={selectYear}
-              onChange={handleSelectYear}
+    <section className="salary-list-page" aria-labelledby="salary-list-title">
+      <header className="salary-list-heading">
+        <span className="salary-list-eyebrow">PAYROLL</span>
+        <h1 id="salary-list-title">Web給与明細</h1>
+        <p>ご覧になりたい対象月を選択してください。</p>
+      </header>
+
+      <div className="salary-list-card">
+        <label className="salary-year-label" htmlFor="salary-year">
+          対象年
+        </label>
+        <select
+          id="salary-year"
+          className="salary-year-select"
+          value={selectedYear}
+          onChange={(event) => setSelectedYear(event.target.value)}
+        >
+          {years.map((year) => (
+            <option key={year} value={year}>
+              {year}年
+            </option>
+          ))}
+        </select>
+
+        <div className="salary-month-grid" aria-label="月を選択">
+          {months.map((month) => (
+            <button
+              className="salary-month-button"
+              key={month}
+              type="button"
+              onClick={() => handleSalaryDetail(month)}
             >
-              {years.map((year) => (
-                <option key={year} value={year}>
-                  {year}年
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="month-content-box">
-            <div>
-              <span onClick={() => handleSalaryDetail("1")}>1月</span>
-              <span onClick={() => handleSalaryDetail("2")}>2月</span>
-              <span onClick={() => handleSalaryDetail("3")}>3月</span>
-            </div>
-            <div>
-              <span onClick={() => handleSalaryDetail("4")}>4月</span>
-              <span onClick={() => handleSalaryDetail("5")}>5月</span>
-              <span onClick={() => handleSalaryDetail("6")}>6月</span>
-            </div>
-            <div>
-              <span onClick={() => handleSalaryDetail("7")}>7月</span>
-              <span onClick={() => handleSalaryDetail("8")}>8月</span>
-              <span onClick={() => handleSalaryDetail("9")}>9月</span>
-            </div>
-            <div>
-              <span onClick={() => handleSalaryDetail("10")}>10月</span>
-              <span onClick={() => handleSalaryDetail("11")}>11月</span>
-              <span onClick={() => handleSalaryDetail("12")}>12月</span>
-            </div>
-          </div>
+              {month}月
+            </button>
+          ))}
         </div>
       </div>
-    </div>
+    </section>
   );
 }

@@ -57,6 +57,7 @@
 }
 
 .monthLabel {
+  margin: 0;
   color: #253247;
   font-size: 20px;
   font-weight: 700;

@@ -5,15 +5,23 @@
   box-sizing: border-box;
   min-height: 75px;
   padding: 0 32px;
-  background: linear-gradient(180deg, #4f78b9 0%, #4e74aa 55%, #2860a8 100%);
-  color: #f1f6fc;
+  background: linear-gradient(120deg, #315d8a 0%, #3976b8 58%, #2860a8 100%);
+  color: #f7faff;
 }
 
 .title {
+  display: flex;
+  align-items: center;
+  gap: 11px;
   margin: 0;
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 700;
   letter-spacing: 0.02em;
+}
+
+.titleIcon {
+  color: #d7e9ff;
+  font-size: 21px;
 }
 
 .adminBadge {
@@ -21,23 +29,26 @@
   border: 1px solid rgb(255 255 255 / 28%);
   border-radius: 999px;
   background: rgb(255 255 255 / 12%);
-  font-size: 11px;
+  color: #f7faff;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.1em;
+  white-space: nowrap;
 }
 
 .adminSidebar {
   box-sizing: border-box;
   height: calc(100vh - 75px);
-  padding: 22px 14px;
+  padding: 24px 14px;
   border-right: 1px solid #e8ecf3;
-  background: #fff;
+  background:
+    linear-gradient(180deg, #fff 0%, #fbfcfe 100%);
 }
 
 .menuList {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
   height: 100%;
   margin: 0;
   padding: 0;
@@ -47,26 +58,31 @@
 .menuItem {
   display: flex;
   align-items: center;
+  gap: 13px;
   width: 100%;
   box-sizing: border-box;
-  padding: 12px 14px;
-  border: 0;
+  min-height: 46px;
+  padding: 11px 14px;
+  border: 1px solid transparent;
   border-radius: 10px;
   background: transparent;
   color: #5b6880;
   font: inherit;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 550;
   text-align: left;
   cursor: pointer;
   transition:
     background-color 160ms ease,
-    color 160ms ease;
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
 }
 
 .menuItem:hover {
-  background: #f2f6fc;
-  color: #356bb4;
+  transform: translateX(2px);
+  background: #f1f6fc;
+  color: #315d8a;
 }
 
 .menuItem:focus-visible {
@@ -74,8 +90,43 @@
   outline-offset: 2px;
 }
 
-.logoutItem {
+.activeMenuItem {
+  border-color: #e0ebf8;
+  background: #eaf3fc;
+  color: #214f80;
+  font-weight: 650;
+}
+
+.menuIcon {
+  flex: 0 0 18px;
+  width: 18px;
+  color: #7890ad;
+  font-size: 16px;
+  text-align: center;
+  transition: color 160ms ease;
+}
+
+.menuItem:hover .menuIcon,
+.activeMenuItem .menuIcon {
+  color: #3976b8;
+}
+
+.logoutItem,
+.personalItem {
   margin-top: auto;
+}
+
+.personalItem + .logoutItem {
+  margin-top: 0;
+}
+
+.logoutItem .menuItem:hover {
+  background: #fff1f2;
+  color: #b42332;
+}
+
+.logoutItem .menuItem:hover .menuIcon {
+  color: #b42332;
 }
 
 @media (max-width: 600px) {
@@ -84,21 +135,40 @@
   }
 
   .title {
-    font-size: 17px;
+    gap: 8px;
+    font-size: 16px;
+  }
+
+  .titleIcon {
+    font-size: 18px;
+  }
+
+  .adminBadge {
+    padding: 5px 8px;
+    font-size: 9px;
   }
 
   .adminSidebar {
-    padding: 16px 10px;
+    padding: 18px 10px;
   }
 
   .menuItem {
-    padding: 11px 10px;
-    font-size: 13px;
+    gap: 9px;
+    min-height: 43px;
+    padding: 10px 9px;
+    font-size: 12px;
+  }
+
+  .menuIcon {
+    flex-basis: 16px;
+    width: 16px;
+    font-size: 14px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .menuItem {
+  .menuItem,
+  .menuIcon {
     transition: none;
   }
 }

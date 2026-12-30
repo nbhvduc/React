@@ -1,33 +1,27 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { getAttendanceChartAPI } from "../userFetchAPI/attendanceChartAPI";
 import type { AttendanceChartItem } from "../userFetchAPI/attendanceChartAPI";
 
 export function useAttendanceYearChart(year: number) {
   const [dataChart, setDataChart] = useState<AttendanceChartItem[]>([]);
-  const requestIdRef = useRef(0);
-
-  const fetchYearChart = useCallback(async () => {
-    const requestId = ++requestIdRef.current;
-
-    try {
-      const result = await getAttendanceChartAPI(year);
-      if (requestId === requestIdRef.current) {
-        setDataChart(result.items);
-      }
-    } catch (error) {
-      if (requestId === requestIdRef.current) {
-        console.log(error);
-      }
-    }
-  }, [year]);
 
   useEffect(() => {
-    void fetchYearChart();
-
-    return () => {
-      requestIdRef.current += 1;
+    let isActive = true;
+    const fetchYearChart = async () => {
+      try {
+        const result = await getAttendanceChartAPI(year);
+        if (!isActive) return;
+        setDataChart(result.items);
+      } catch (error: unknown) {
+        if (!isActive) return;
+        console.log(error);
+      }
     };
-  }, [fetchYearChart]);
+    void fetchYearChart();
+    return () => {
+      isActive = false;
+    };
+  }, [year]);
 
   return { dataChart };
 }

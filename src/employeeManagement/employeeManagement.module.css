@@ -485,6 +485,10 @@
   box-shadow: 0 20px 60px rgb(14 31 59 / 25%);
 }
 
+.editDialog {
+  width: min(100%, 680px);
+}
+
 .dialogHeader {
   display: flex;
   align-items: flex-start;
@@ -559,6 +563,99 @@
   font-weight: 600;
 }
 
+.editForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.editField {
+  display: grid;
+  gap: 7px;
+  color: #586782;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.editField input,
+.editField select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #d7e0ee;
+  border-radius: 8px;
+  background: #fff;
+  color: #2b3952;
+  font: inherit;
+  font-size: 13px;
+}
+
+.editField input:focus,
+.editField select:focus {
+  border-color: #83aaf0;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgb(61 125 233 / 10%);
+}
+
+.editForm .detailError {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.editActions {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.deleteActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.editCancelButton,
+.editSaveButton,
+.deleteConfirmButton {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #d7e0ee;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.editCancelButton {
+  background: #fff;
+  color: #5d6c84;
+}
+
+.editSaveButton {
+  border-color: #3478e5;
+  background: #3478e5;
+  color: #fff;
+}
+
+.deleteConfirmButton {
+  border-color: #df6269;
+  background: #df6269;
+  color: #fff;
+}
+
+.editCancelButton:disabled,
+.editSaveButton:disabled,
+.deleteConfirmButton:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
 @media (max-width: 760px) {
   .page {
     padding: 22px 15px 30px;
@@ -619,6 +716,10 @@
   }
 
   .detailGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .editForm {
     grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -33,15 +33,10 @@ export function VerifyEmail() {
         setErrorMessage(data.detail);
         return;
       }
-      setTimeout(() => {
-        setMessage("確認中.....");
-      });
-      setTimeout(() => {
-        setMessage("登録が完了しました");
-      }, 3000);
+      setMessage("登録が完了しました");
       setTimeout(() => {
         navigate("/login");
-      }, 4000);
+      }, 1800);
     } catch (error) {
       console.error(error);
 

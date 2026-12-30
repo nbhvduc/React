@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { SearchEmployee } from "../adminFetchAPI/searchEmployee";
 
 export type EmployeeSearchResult = Record<string, unknown>;
@@ -28,50 +28,52 @@ export function useSearchEmployee(keyword: string) {
   const [employees, setEmployees] = useState<EmployeeSearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const requestIdRef = useRef(0);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const refetch = useCallback(() => {
+    setRefreshKey((key) => key + 1);
+  }, []);
 
   useEffect(() => {
-    const requestId = ++requestIdRef.current;
+    let isActive = true;
     setError(null);
 
     if (!keyword.trim()) {
       setEmployees([]);
       setIsLoading(false);
       return () => {
-        requestIdRef.current += 1;
+        isActive = false;
       };
     }
 
     setIsLoading(true);
     const timeoutId = window.setTimeout(() => {
-      void SearchEmployee(keyword.trim())
-        .then((data: unknown) => {
-          if (requestId === requestIdRef.current) {
-            setEmployees(parseEmployees(data));
-          }
-        })
-        .catch((requestError: unknown) => {
-          if (requestId === requestIdRef.current) {
-            setEmployees([]);
-            setError(
-              requestError instanceof Error
-                ? requestError.message
-                : "社員検索に失敗しました",
-            );
-          }
-        })
-        .finally(() => {
-          if (requestId === requestIdRef.current) {
+      const searchEmployees = async () => {
+        try {
+          const data: unknown = await SearchEmployee(keyword.trim());
+          if (!isActive) return;
+          setEmployees(parseEmployees(data));
+        } catch (requestError: unknown) {
+          if (!isActive) return;
+          setEmployees([]);
+          setError(
+            requestError instanceof Error
+              ? requestError.message
+              : "社員検索に失敗しました",
+          );
+        } finally {
+          if (isActive) {
             setIsLoading(false);
           }
-        });
-    }, 250);
+        }
+      };
+      void searchEmployees();
+    }, 180);
 
     return () => {
+      isActive = false;
       window.clearTimeout(timeoutId);
-      requestIdRef.current += 1;
     };
-  }, [keyword]);
+  }, [keyword, refreshKey]);
 
-  return { employees, isLoading, error };
+  return { employees, isLoading, error, refetch };
 }

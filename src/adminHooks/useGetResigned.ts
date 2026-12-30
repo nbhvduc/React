@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect } from "react";
 import { getResigned } from "../adminFetchAPI/getResigned";
 
 interface Resigned {
@@ -7,29 +7,24 @@ interface Resigned {
 
 export function useTotalResigned() {
     const [totalResigned, setResigned] = useState<Resigned | null>(null);
-    const requestIdref = useRef(0);
 
-    const fetchResigned = useCallback((async () => {
-        const requestId = requestIdref.current;
-
-        try {
-            const data = await getResigned();
-            if (requestId === requestIdref.current) {
+    useEffect(() => {
+        let isActive = true;
+        const fetchResigned = async () => {
+            try {
+                const data = await getResigned();
+                if (!isActive) return;
                 setResigned(data);
-            }
-        } catch (error) {
-            if (requestId === requestIdref.current) {
+            } catch (error: unknown) {
+                if (!isActive) return;
                 console.log(error);
             }
-        }
-    }), []);
-    useEffect(() => {
+        };
         void fetchResigned();
         return () => {
-            requestIdref.current += 1;
+            isActive = false;
         };
-
-    }, [fetchResigned]);
+    }, []);
     return {
         totalResigned
     };
