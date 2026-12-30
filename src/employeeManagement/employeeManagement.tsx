@@ -725,10 +725,6 @@ export function EmployeeManagement() {
                         <h2>社員一覧</h2>
                         <span>（全 {listEmployees.length} 件）</span>
                     </div>
-                    <button className={styles.addButton} type="button" disabled title="API連携予定">
-                        <span aria-hidden="true">＋</span>
-                        新規社員登録
-                    </button>
                 </header>
                 <div className={styles.tableWrap}>
                     <table className={styles.employeeTable}>
